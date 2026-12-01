@@ -894,6 +894,17 @@
   <script>
     const STORAGE_KEY = 'smart_tolet_portal_v3';
 
+    // PUBLISHING: edit the listings, phone or name in THIS file and upload it.
+    // The version is worked out automatically from that data, so every visitor's
+    // phone loads your new data the next time they open the page.
+    let DATA_VERSION = '';
+    function computeDataVersion() {
+      const str = JSON.stringify([DEFAULT_SETTINGS, DEFAULT_LOCATIONS, DEFAULT_UNITS]);
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+      return 'v' + (h >>> 0).toString(36);
+    }
+
     const DEFAULT_SETTINGS = {
       ownerName: 'Dharm Dev Jha',
       ownerPhone: '+91 81226 69908',
@@ -2056,10 +2067,38 @@
 
     // Load & Save State in LocalStorage
     function loadState() {
+      DATA_VERSION = computeDataVersion();
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('smart_tolet_portal_v2');
         if (raw) {
-          const parsed = JSON.parse(raw);
+          let parsed = JSON.parse(raw);
+          // Visitors (no owner PIN on this device) always see the data in the website file.
+          const s0 = parsed.settings || {};
+          const isOwnerDevice = !!s0.landlordPinHash || (s0.landlordPin && String(s0.landlordPin) !== '1234');
+          if (!isOwnerDevice) {
+            appState.locations = structuredClone(DEFAULT_LOCATIONS);
+            appState.units = structuredClone(DEFAULT_UNITS);
+            appState.settings = { ...DEFAULT_SETTINGS };
+            return;
+          }
+          if (parsed.dataVersion !== DATA_VERSION) {
+            // The file on the website was updated: use its data, keep only this device's PIN and agreements
+            const oldAgreements = {};
+            (parsed.units || []).forEach(u => { if (u.agreement) oldAgreements[u.id] = u.agreement; });
+            const fresh = structuredClone(DEFAULT_UNITS).map(u => oldAgreements[u.id] ? { ...u, agreement: oldAgreements[u.id] } : u);
+            const oldS = parsed.settings || {};
+            parsed = {
+              locations: structuredClone(DEFAULT_LOCATIONS),
+              units: fresh,
+              settings: { landlordPinHash: oldS.landlordPinHash || '', landlordPin: oldS.landlordPin }
+            };
+            if (parsed.settings.landlordPin === undefined) delete parsed.settings.landlordPin;
+            appState.locations = parsed.locations;
+            appState.units = parsed.units;
+            appState.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+            saveState();
+            return;
+          }
           appState.locations = Array.isArray(parsed.locations) && parsed.locations.length > 0
             ? parsed.locations
             : structuredClone(DEFAULT_LOCATIONS);
@@ -2088,7 +2127,8 @@
           JSON.stringify({
             locations: appState.locations,
             units: appState.units,
-            settings: appState.settings
+            settings: appState.settings,
+            dataVersion: DATA_VERSION
           })
         );
       } catch (err) {
