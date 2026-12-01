@@ -612,6 +612,12 @@
           <input type="password" id="settingLandlordPin" maxlength="8" inputmode="numeric" placeholder="Leave blank to keep current PIN" autocomplete="new-password" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold" />
         </div>
 
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+          <p class="text-xs font-bold text-emerald-900">Publish my changes to the website</p>
+          <p class="text-[11px] text-emerald-800 leading-relaxed">Locations, houses, owner name and phone you changed here are visible only on this device. To show them to everyone: tap the button, then upload the downloaded <b>data.json</b> to your GitHub repository (same place as index.html). Tenant names and agreements are not included.</p>
+          <button type="button" onclick="downloadPublishData()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⬇ Download data.json</button>
+        </div>
+
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
           <button type="button" onclick="resetToDefaultData()" class="text-xs font-semibold text-rose-600 hover:underline">
             Reset Default Data
@@ -2081,24 +2087,6 @@
             appState.settings = { ...DEFAULT_SETTINGS };
             return;
           }
-          if (parsed.dataVersion !== DATA_VERSION) {
-            // The file on the website was updated: use its data, keep only this device's PIN and agreements
-            const oldAgreements = {};
-            (parsed.units || []).forEach(u => { if (u.agreement) oldAgreements[u.id] = u.agreement; });
-            const fresh = structuredClone(DEFAULT_UNITS).map(u => oldAgreements[u.id] ? { ...u, agreement: oldAgreements[u.id] } : u);
-            const oldS = parsed.settings || {};
-            parsed = {
-              locations: structuredClone(DEFAULT_LOCATIONS),
-              units: fresh,
-              settings: { landlordPinHash: oldS.landlordPinHash || '', landlordPin: oldS.landlordPin }
-            };
-            if (parsed.settings.landlordPin === undefined) delete parsed.settings.landlordPin;
-            appState.locations = parsed.locations;
-            appState.units = parsed.units;
-            appState.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
-            saveState();
-            return;
-          }
           appState.locations = Array.isArray(parsed.locations) && parsed.locations.length > 0
             ? parsed.locations
             : structuredClone(DEFAULT_LOCATIONS);
@@ -3169,6 +3157,44 @@
         .replace(/'/g, '&#039;');
     }
 
+
+    // Publishing: owner downloads data.json and uploads it next to index.html on GitHub
+    function isOwnerDevice() {
+      const s0 = appState.settings || {};
+      return !!s0.landlordPinHash || !!(s0.landlordPin && String(s0.landlordPin) !== '1234');
+    }
+
+    function downloadPublishData() {
+      const data = {
+        locations: appState.locations,
+        units: appState.units.map(u => { const c = { ...u }; delete c.privateTenant; delete c.agreement; return c; }),
+        settings: { ownerName: appState.settings.ownerName, ownerPhone: appState.settings.ownerPhone }
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('data.json downloaded. Upload it to GitHub next to index.html');
+    }
+
+    async function loadPublishedData() {
+      if (isOwnerDevice()) return;
+      try {
+        const res = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (Array.isArray(d.locations) && d.locations.length) appState.locations = d.locations;
+        if (Array.isArray(d.units)) appState.units = d.units;
+        if (d.settings) appState.settings = { ...appState.settings, ...d.settings };
+        detectInitialVisitorArea();
+        applyStaticTranslations();
+        renderTenantView();
+      } catch (err) { /* no data.json yet: keep the built-in data */ }
+    }
+
     // Initialize App on Load
     (function init() {
       loadState();
@@ -3181,6 +3207,7 @@
       detectInitialVisitorArea();
       applyStaticTranslations();
       renderTenantView();
+      loadPublishedData();
     })();
   </script>
 </body>
