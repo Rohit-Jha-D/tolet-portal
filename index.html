@@ -1,0 +1,3147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart To-Let & Property Rental Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    #agreementPrintRoot { display: none; }
+    #agreementPrintRoot .ag-doc { font-family: Georgia, 'Times New Roman', serif; color: #000; font-size: 13px; line-height: 1.5; max-width: 760px; margin: 0 auto; padding: 24px; }
+    #agreementPrintRoot h2 { text-align: center; font-size: 18px; font-weight: 700; margin: 8px 0 12px; }
+    #agreementPrintRoot h4 { font-weight: 700; margin: 10px 0 2px; }
+    #agreementPrintRoot p { margin: 0 0 4px; }
+    #agreementPrintRoot u { text-decoration: underline; font-weight: 600; }
+    @media print {
+      body.print-poster > *:not(#posterModal) { display: none !important; }
+      body.print-poster #posterModal { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
+      body.print-agreement > *:not(#agreementPrintRoot) { display: none !important; }
+      body.print-agreement #agreementPrintRoot { display: block !important; }
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #posterPrintArea {
+        box-shadow: none !important;
+        border: 2px solid #0f172a !important;
+        margin: 0 auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand / Secret Landlord Access Trigger on Home Logo -->
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="openLandlordSecretAccess()"
+            title="Home"
+            class="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="headerBrandTitle" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                Direct Owner To-Let
+              </h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                No Brokerage
+              </span>
+            </div>
+            <p id="headerLocationSubtitle" class="text-xs text-slate-500">
+              Select Your Preferred Location
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Language Switcher + Area Switcher + QR Poster -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Language Switcher (English / Tamil / Hindi) -->
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Language Switcher">
+            <button
+              type="button"
+              onclick="setLanguage('en')"
+              id="langBtn-en"
+              class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-xs"
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onclick="setLanguage('ta')"
+              id="langBtn-ta"
+              class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900"
+            >
+              தமிழ்
+            </button>
+            <button
+              type="button"
+              onclick="setLanguage('hi')"
+              id="langBtn-hi"
+              class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900"
+            >
+              हिंदी
+            </button>
+          </div>
+
+          <button
+            id="btnChangeAreaPill"
+            type="button"
+            onclick="openAreaSelectorGate()"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition"
+          >
+            <span>📍</span>
+            <span id="currentAreaBadgeText">Tiruvottiyur</span>
+            <span class="text-sky-500">▾</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openPosterModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition"
+          >
+            <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+            </svg>
+            <span id="btnQrPosterLabel">QR Wall Poster</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Public Navigation Bar -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between border-t border-slate-100">
+        <button
+          id="tabTenantBtn"
+          onclick="switchTab('tenant')"
+          class="flex items-center gap-2 py-3 px-4 text-sm font-bold border-b-2 border-emerald-600 text-emerald-700 transition"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="tabToLetLabel">To-Let for Tenants</span>
+          <span id="tenantTabBadge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-800 font-bold">0</span>
+        </button>
+
+        <button
+          id="btnLockLandlord"
+          onclick="lockLandlord()"
+          class="hidden items-center gap-1.5 py-2 px-3 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition"
+        >
+          <span>🔒 Lock &amp; Exit to Public View</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <!-- ========================================================= -->
+      <!-- VIEW 1: TO-LET FOR TENANTS (PUBLIC & AREA-ISOLATED)       -->
+      <!-- ========================================================= -->
+      <section id="tenantView" class="space-y-6">
+        <!-- Area Selector Gate (Shown only if visitor opens plain URL without scanning a location-specific QR) -->
+        <div id="areaGateContainer" class="hidden bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm max-w-3xl mx-auto">
+          <div class="text-center space-y-2 mb-6">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+              📍 Step 1: Choose Location
+            </span>
+            <h2 id="gateTitle" class="text-2xl sm:text-3xl font-black text-slate-900">
+              Which area are you looking to rent in?
+            </h2>
+            <p id="gateSubtitle" class="text-sm text-slate-500 max-w-lg mx-auto">
+              Select your preferred property location below so you only see available houses, shops, and offices in that area.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Dynamically rendered area cards -->
+          </div>
+        </div>
+
+        <!-- Active Area Board (Strictly Isolated to Selected Location) -->
+        <div id="tenantActiveBoard" class="space-y-6">
+          <!-- Hero Banner -->
+          <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl space-y-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold text-emerald-100">
+                <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+                <span id="heroAreaPillText">Live Vacancy Board — Direct Owner</span>
+              </div>
+              <h2 id="heroAreaHeading" class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Available Properties for Rent
+              </h2>
+              <p id="heroAreaDescription" class="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+                Only currently vacant spaces are displayed below. Contact the owner directly via phone or WhatsApp.
+              </p>
+            </div>
+            <div class="hidden md:block absolute -right-10 -bottom-10 w-56 h-56 rounded-full bg-white/5"></div>
+            <div class="hidden md:block absolute right-20 -top-12 w-36 h-36 rounded-full bg-emerald-400/10"></div>
+          </div>
+
+          <!-- Filter Bar (Sub-streets within selected area + Category/Type Filter) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2" id="tenantLocationFilters">
+              <!-- Populated dynamically based on active area -->
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label id="lblHouseTypeFilter" for="tenantTypeFilter" class="text-xs font-semibold text-slate-500">Category / Type:</label>
+              <select
+                id="tenantTypeFilter"
+                onchange="renderTenantView()"
+                class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="ALL">All Categories &amp; Types</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Available To-Let Cards Grid -->
+          <div id="tenantCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: LANDLORD MASTER DASHBOARD (HIDDEN UNTIL UNLOCKED) -->
+      <!-- ========================================================= -->
+      <section id="landlordView" class="hidden space-y-6">
+        <!-- Top Landlord Banner & Quick Controls -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">
+                Landlord Private View
+              </span>
+              <span class="text-xs text-slate-400">Hidden from public visitors</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+              Master Property &amp; To-Let Manager
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Toggle <strong class="text-emerald-700">"Post to To-Let"</strong> ON when vacant, or OFF when rented. Add locations, houses, shops, or offices anytime.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openManageLocationsModal()" class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-xs flex items-center gap-1.5 transition">
+              <span>📍 Manage Locations</span>
+            </button>
+            <button onclick="openAddUnitModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs flex items-center gap-1.5 transition">
+              <span>+ Post / Add Property</span>
+            </button>
+            <button onclick="openSettingsModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+              <span>⚙️ Owner &amp; PIN</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Properties</p>
+            <p id="kpiTotalUnits" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">18</p>
+            <p id="kpiLocationCountSub" class="text-xs text-slate-400 mt-1">Across 3 Locations</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 shadow-xs">
+            <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Posted on To-Let</p>
+            <p id="kpiAvailableUnits" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0</p>
+            <p class="text-xs text-emerald-600 mt-1">Visible to Public</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Occupied / Hidden</p>
+            <p id="kpiOccupiedUnits" class="text-2xl sm:text-3xl font-extrabold text-slate-700 mt-1">0</p>
+            <p class="text-xs text-slate-400 mt-1">Hidden from Tenants</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Est. Monthly Rent</p>
+            <p id="kpiTotalRent" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">₹0</p>
+            <p class="text-xs text-slate-400 mt-1">All Units Combined</p>
+          </div>
+        </div>
+
+        <!-- Landlord Property Filter & Search -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+          <div class="flex flex-wrap items-center gap-1.5" id="landlordLocFilters">
+            <!-- Dynamically rendered location filter buttons -->
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="landlordStatusFilter" onchange="renderLandlordView()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50">
+              <option value="ALL">All Statuses</option>
+              <option value="AVAILABLE">Posted on To-Let (Vacant)</option>
+              <option value="OCCUPIED">Occupied (Hidden from Tenants)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Grouped Property Sections (Dynamically Rendered) -->
+        <div id="landlordGroupsContainer" class="space-y-6"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
+      <p id="footerContactSummary" class="font-medium text-slate-600">
+        Direct Owner Portal • No Brokerage • Tiruvottiyur &amp; Nandiambakkam
+      </p>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: SECRET LANDLORD PIN ACCESS (VIA HOME LOGO CLICK) -->
+  <!-- ========================================================= -->
+  <div id="landlordPinModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex overflow-y-auto p-4">
+    <div class="m-auto bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🔐</span>
+          <h3 class="text-base font-extrabold text-slate-900">Owner Access Only</h3>
+        </div>
+        <button onclick="closeModal('landlordPinModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <form onsubmit="unlockLandlord(event)" class="p-6 space-y-4">
+        <p id="pinIntroText" class="text-xs text-slate-600 leading-relaxed">
+          Enter your secret 4-digit Landlord PIN to manage houses, shops, offices, and To-Let boards.
+        </p>
+        <div>
+          <input
+            type="password"
+            id="landlordPinInput"
+            maxlength="8"
+            required
+            placeholder="••••"
+            class="w-full px-4 py-3 text-center text-xl tracking-[0.4em] font-black rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+          <p id="pinErrorMsg" class="hidden text-xs font-bold text-rose-600 mt-1.5 text-center">
+            Incorrect PIN.
+          </p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('landlordPinModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+            <span id="pinSubmitLabel">Unlock Dashboard</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: EDIT / ADD TO-LET POST MODAL                     -->
+  <!-- ========================================================= -->
+  <div id="editUnitModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex overflow-y-auto p-4">
+    <div class="m-auto bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="editModalTitle" class="text-lg font-extrabold text-slate-900">Edit To-Let Post &amp; Property Details</h3>
+          <p class="text-xs text-slate-500">Use quick templates or customize fields shown on the public To-Let card</p>
+        </div>
+        <button onclick="closeModal('editUnitModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <form onsubmit="saveUnitEdit(event)" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="editUnitId" />
+
+        <!-- Quick-Fill To-Let Preset Templates -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-emerald-900 uppercase tracking-wide">⚡ Quick-Fill Templates (House / Shop / Office):</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="applyToLetTemplate('family_1bhk')"
+              class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-600 hover:text-white text-emerald-900 border border-emerald-300 text-xs font-bold transition shadow-xs"
+            >
+              👨‍👩‍👧 Family House (1BHK/2BHK)
+            </button>
+            <button
+              type="button"
+              onclick="applyToLetTemplate('bachelor_1bk')"
+              class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-600 hover:text-white text-emerald-900 border border-emerald-300 text-xs font-bold transition shadow-xs"
+            >
+              🧑 Bachelors / 1BK Room
+            </button>
+            <button
+              type="button"
+              onclick="applyToLetTemplate('commercial_shop')"
+              class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-600 hover:text-white text-emerald-900 border border-emerald-300 text-xs font-bold transition shadow-xs"
+            >
+              🏪 Commercial Shop
+            </button>
+            <button
+              type="button"
+              onclick="applyToLetTemplate('office_space')"
+              class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-600 hover:text-white text-emerald-900 border border-emerald-300 text-xs font-bold transition shadow-xs"
+            >
+              🏢 Office / Workspace
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 1: Location, Category & Unit Label -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Property Location</label>
+            <select id="editLocation" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Property Category</label>
+            <select id="editCategory" onchange="updateCategoryFormOptions()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900">
+              <option value="HOUSE">🏠 House / Residential</option>
+              <option value="SHOP">🏪 Commercial Shop</option>
+              <option value="OFFICE">🏢 Office Space</option>
+              <option value="WAREHOUSE">🏭 Godown / Warehouse</option>
+              <option value="PG">🛏️ PG / Hostel</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Unit / Shop / Door Label</label>
+            <input type="text" id="editUnitLabel" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium" placeholder="e.g., House #1 / Shop #2 / 1st Floor Office" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Configuration / Size</label>
+            <input type="text" id="editType" list="unitTypeSuggestions" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" placeholder="e.g., 1BHK, 2BHK, 300 Sq.ft Shop" />
+            <datalist id="unitTypeSuggestions">
+              <option value="1BHK"></option>
+              <option value="2BHK"></option>
+              <option value="3BHK"></option>
+              <option value="1BK"></option>
+              <option value="1B"></option>
+              <option value="Retail Shop"></option>
+              <option value="Corner Shop"></option>
+              <option value="Office Space"></option>
+              <option value="Godown / Shed"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bathroom / Washroom</label>
+            <select id="editBathroom" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium">
+              <option value="1 Attached Bathroom">1 Attached Bathroom</option>
+              <option value="1 Common Bathroom">1 Common Bathroom (Shared)</option>
+              <option value="Private Washroom">Private Washroom (Commercial)</option>
+              <option value="Common Complex Washroom">Common Complex Washroom</option>
+              <option value="No Bathroom">No Bathroom</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Floor Level</label>
+            <select id="editFloor" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium">
+              <option value="GROUND">Ground Floor (Main Road / Front)</option>
+              <option value="FIRST">1st Floor</option>
+              <option value="SECOND">2nd Floor</option>
+              <option value="TERRACE">Terrace Portion</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Section 2: Structured Tenant Rules & Utilities (Visible on To-Let Card) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">
+              📋 To-Let Card Requirements (Shown to Tenants / Businesses)
+            </h4>
+            <span class="text-[11px] font-semibold text-emerald-700">Auto-translated in EN / தமிழ் / हिंदी</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Allowed Tenants / Business Type</label>
+              <select id="editAllowedTenants" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900">
+                <option value="FAMILY_ONLY">Family Only</option>
+                <option value="FAMILY_OR_BACHELORS">Family or Working Bachelors</option>
+                <option value="BACHELORS_WELCOME">Bachelors / Working Men Welcome</option>
+                <option value="WORKING_WOMEN">Working Women / Students</option>
+                <option value="COMMERCIAL_RETAIL">Shop / Retail / Clinic / Service</option>
+                <option value="OFFICE_IT">Office / Consultancy / Studio</option>
+                <option value="STORAGE_GODOWN">Storage / Godown / E-Commerce</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">EB / Electricity Connection</label>
+              <select id="editEbType" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900">
+                <option value="SEPARATE_EB">Separate Domestic EB Meter</option>
+                <option value="COMMERCIAL_EB">Commercial 3-Phase / 1-Phase EB</option>
+                <option value="SUB_METER">Sub-Meter (Per Unit)</option>
+                <option value="INCLUDED">Included in Rent</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Water / Shutter Facility</label>
+              <select id="editWaterType" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900">
+                <option value="24_7_WATER">24/7 Borewell + Metro Water</option>
+                <option value="BOREWELL">24/7 Borewell Water</option>
+                <option value="TIMED_WATER">Morning &amp; Evening Water</option>
+                <option value="ROLLING_SHUTTER">Rolling Shutter + Water Access</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Parking Facility</label>
+              <select id="editParkingType" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900">
+                <option value="BIKE_PARKING">Two-Wheeler Parking Available</option>
+                <option value="CUSTOMER_PARKING">Customer Front Parking Available</option>
+                <option value="OUTSIDE_PARKING">Outside / Street Parking</option>
+                <option value="NO_PARKING">No Vehicle Parking</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Available From</label>
+              <select id="editAvailableFrom" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900">
+                <option value="IMMEDIATE">Ready Immediately</option>
+                <option value="NEXT_MONTH">From 1st Next Month</option>
+                <option value="WITHIN_15_DAYS">Within 15 Days</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Rent &amp; Advance (₹)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" id="editRent" required min="0" placeholder="Rent ₹" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-emerald-700" />
+                <input type="number" id="editDeposit" required min="0" placeholder="Advance ₹" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Extra Description, Photos & 360° Link -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Additional Highlights (Shown on To-Let Card)</label>
+          <input type="text" id="editFeatures" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="e.g., Main Road Facing, Rolling Shutter, Near Railway Station" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">📷 Photo URL (Optional)</label>
+            <input type="url" id="editImageUrl" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" placeholder="https://... (Leave blank for auto layout preview)" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">🔄 360° Google Street View Embed URL (Optional)</label>
+            <input type="url" id="editTour360Url" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" placeholder="https://www.google.com/maps/embed?..." />
+          </div>
+        </div>
+
+        <!-- Section 4: Landlord Private Notes (Never Shown to Tenants) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-amber-50/70 p-3.5 rounded-xl border border-amber-200">
+          <div>
+            <label class="block text-xs font-bold text-amber-900 mb-1">🔒 Private Landlord Note / Current Tenant</label>
+            <input type="text" id="editPrivateTenant" class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs" placeholder="Only visible to Landlord" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-900 mb-1">🔒 Common Bathroom / Block Group Note</label>
+            <input type="text" id="editGroupNote" class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs" placeholder="e.g., Shares 1 Common Bathroom" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-emerald-50 p-3.5 rounded-xl border border-emerald-200">
+          <div>
+            <p class="text-sm font-bold text-emerald-950">Post in "To-Let for Tenants" Tab?</p>
+            <p class="text-xs text-emerald-700">Turn ON only when vacant and ready for new inquiries.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="editIsAvailable" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3">
+          <button type="button" id="btnDeleteUnit" onclick="deleteCurrentUnit()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+            🗑️ Delete Unit
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('editUnitModal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">
+              Save &amp; Update To-Let Post
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: OWNER SETTINGS & PIN MODAL                       -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex overflow-y-auto p-4">
+    <div class="m-auto bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-lg font-extrabold text-slate-900">Owner Contact &amp; PIN Settings</h3>
+        <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <form onsubmit="saveSettings(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Owner / House Holder Name</label>
+          <input type="text" id="settingOwnerName" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Contact Phone &amp; WhatsApp Number</label>
+          <input type="text" id="settingOwnerPhone" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="+91 98765 43210" />
+          <p class="text-[11px] text-slate-500 mt-1">Used for Call &amp; WhatsApp buttons on the To-Let cards.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Change Landlord PIN (4–8 digits, Home Logo Click)</label>
+          <input type="password" id="settingLandlordPin" maxlength="8" inputmode="numeric" placeholder="Leave blank to keep current PIN" autocomplete="new-password" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold" />
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+          <button type="button" onclick="resetToDefaultData()" class="text-xs font-semibold text-rose-600 hover:underline">
+            Reset Default Data
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">
+              Cancel
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+              Save Settings
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: INTERACTIVE 360° VIRTUAL ROOM & STREET VIEW      -->
+  <!-- ========================================================= -->
+  <div id="tour360Modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex overflow-y-auto p-3 sm:p-6">
+    <div class="m-auto bg-slate-900 text-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-700 overflow-hidden flex flex-col">
+      <!-- Top Bar -->
+      <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold uppercase tracking-wider">
+              360° Virtual Tour
+            </span>
+            <span id="tour360UnitTag" class="text-xs font-bold text-slate-400">1BHK • House #1</span>
+          </div>
+          <h3 id="tour360Title" class="text-base sm:text-lg font-extrabold text-white mt-0.5">
+            12th Street, Kalaignar Nagar, Tiruvottiyur
+          </h3>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btnModePanorama"
+            type="button"
+            onclick="switch360Mode('panorama')"
+            class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition"
+          >
+            🏠 360° Interior Panorama
+          </button>
+          <button
+            id="btnModeStreetMap"
+            type="button"
+            onclick="switch360Mode('map')"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition"
+          >
+            🗺️ Street &amp; Area View
+          </button>
+          <button
+            type="button"
+            onclick="closeModal('tour360Modal')"
+            class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode A: Interactive 360° Drag-to-Look Room Panorama -->
+      <div id="panoramaStage" class="relative select-none">
+        <div
+          id="panoramaViewport"
+          class="relative w-full h-72 sm:h-96 overflow-hidden cursor-grab active:cursor-grabbing bg-slate-800"
+          style="background-size: 240% 100%; background-position: 50% 50%; background-repeat: repeat-x;"
+        >
+          <!-- HUD Compass & Instructions -->
+          <div class="absolute top-3 left-3 px-3 py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-xs border border-white/10 text-xs font-semibold flex items-center gap-2">
+            <span class="text-emerald-400 font-black">360°</span>
+            <span>Drag or swipe left/right to look around</span>
+          </div>
+
+          <div class="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-xs border border-white/10 text-xs font-mono font-bold text-emerald-300">
+            Angle: <span id="panoramaAngleLabel">180°</span>
+          </div>
+
+          <!-- Room Hotspots -->
+          <div class="absolute bottom-4 inset-x-4 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onclick="jumpPanoramaAngle(15)" class="px-3 py-1.5 rounded-xl bg-slate-950/80 hover:bg-emerald-600 border border-white/15 text-xs font-bold transition">
+              🛋️ Main Hall / Entrance
+            </button>
+            <button type="button" onclick="jumpPanoramaAngle(40)" class="px-3 py-1.5 rounded-xl bg-slate-950/80 hover:bg-emerald-600 border border-white/15 text-xs font-bold transition">
+              🛏️ Bedroom Area
+            </button>
+            <button type="button" onclick="jumpPanoramaAngle(68)" class="px-3 py-1.5 rounded-xl bg-slate-950/80 hover:bg-emerald-600 border border-white/15 text-xs font-bold transition">
+              🍳 Kitchen Space
+            </button>
+            <button type="button" onclick="jumpPanoramaAngle(92)" class="px-3 py-1.5 rounded-xl bg-slate-950/80 hover:bg-emerald-600 border border-white/15 text-xs font-bold transition">
+              🚿 Bathroom Access
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode B: 360° Street View / Interactive Map Embed -->
+      <div id="streetMapStage" class="hidden w-full h-72 sm:h-96 bg-slate-800 relative">
+        <iframe
+          id="streetMapIframe"
+          class="w-full h-full border-0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: MANAGE PROPERTY LOCATIONS (MULTI-LANDLORD SETUP) -->
+  <!-- ========================================================= -->
+  <div id="manageLocationsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex overflow-y-auto p-4">
+    <div class="m-auto bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">📍 Manage Property Locations &amp; Buildings</h3>
+          <p class="text-xs text-slate-500">Add new areas, streets, or commercial complexes—each gets its own isolated QR board</p>
+        </div>
+        <button onclick="closeModal('manageLocationsModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <!-- Add New Location Form -->
+        <form onsubmit="addNewLocation(event)" class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-3">
+          <h4 class="text-xs font-extrabold text-sky-900 uppercase tracking-wider">+ Add New Property Location / Street</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Area / Group Name (For QR Isolation)</label>
+              <input type="text" id="newLocAreaGroup" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold" placeholder="e.g., Anna Nagar / Tiruvottiyur" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Building / Street Label</label>
+              <input type="text" id="newLocName" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold" placeholder="e.g., Anna Nagar - Main Road Complex" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Address / Landmark</label>
+              <input type="text" id="newLocAddress" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" placeholder="e.g., 2nd Avenue, Anna Nagar, Chennai" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Short Description</label>
+              <input type="text" id="newLocSubtitle" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" placeholder="e.g., Ground Floor Shops & 1st Floor Offices" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs">
+              + Add Location
+            </button>
+          </div>
+        </form>
+
+        <!-- Existing Locations List -->
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">Active Locations</h4>
+          <div id="locationsListContainer" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: PRINTABLE WALL QR POSTER (SEPARATE PER AREA)     -->
+  <!-- ========================================================= -->
+  <div id="posterModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex overflow-y-auto p-4">
+    <div class="m-auto bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="sticky top-0 z-10 px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 no-print">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Area-Specific QR Wall Poster</h3>
+          <p class="text-xs text-slate-500">Print the matching poster for each building so visitors only see that area</p>
+        </div>
+        <button onclick="closeModal('posterModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <!-- Poster Location Selector Tabs (No Print) -->
+      <div id="posterAreaTabs" class="px-6 pt-4 bg-slate-50 flex flex-wrap items-center gap-2 no-print">
+        <!-- Populated dynamically from unique Area Groups -->
+      </div>
+
+      <div class="p-6 bg-slate-100 flex justify-center">
+        <div id="posterPrintArea" class="bg-white border-4 border-slate-900 rounded-2xl p-6 w-full max-w-sm text-center shadow-lg space-y-4">
+          <div class="bg-emerald-600 text-white py-2.5 px-4 rounded-xl">
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-100">Direct Owner • No Broker</p>
+            <h2 class="text-3xl font-black tracking-tight mt-0.5">TO-LET</h2>
+            <p id="posterAreaTitle" class="text-xs font-extrabold text-emerald-100 mt-0.5">
+              TIRUVOTTIYUR (10th &amp; 12th Street)
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <p class="text-sm font-extrabold text-slate-900">Scan to Check Live Vacancy, Photos &amp; Rent</p>
+            <p id="posterRoomTypes" class="text-xs font-semibold text-slate-600">
+              Houses • Shops • Offices • Rooms
+            </p>
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-2">
+            <div class="p-3 bg-white border-2 border-slate-200 rounded-2xl shadow-xs">
+              <canvas id="qrCanvas"></canvas>
+            </div>
+            <p id="posterScanHint" class="text-[11px] font-bold text-emerald-700 mt-2">
+              Shows ONLY vacant properties available in Tiruvottiyur right now.
+            </p>
+          </div>
+
+          <div class="border-t-2 border-dashed border-slate-300 pt-3 text-xs text-slate-700 space-y-1">
+            <p id="posterAddressFooter" class="font-bold">Location: 10th &amp; 12th Street, Kalaignar Nagar, Tiruvottiyur</p>
+            <p id="posterContactLine" class="font-extrabold text-slate-900 text-sm">Owner Contact: +91 98765 43210</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-white border-t border-slate-100 flex flex-wrap items-center justify-end gap-2 no-print">
+        <button onclick="closeModal('posterModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+          ← Back
+        </button>
+        <button onclick="downloadQrImage()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+          Download QR PNG
+        </button>
+        <button onclick="document.body.classList.add('print-poster'); window.print();" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+          Print Poster
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: TENANT RENTAL AGREEMENT FORM -->
+  <div id="agreementModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex overflow-y-auto p-4">
+    <div class="m-auto bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="sticky top-0 z-10 px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Rental Terms &amp; Conditions</h3>
+          <p id="agUnitTitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeModal('agreementModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <form onsubmit="submitAgreement(event)" class="p-6 space-y-4">
+        <input type="hidden" id="agUnitId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="text-xs font-bold text-slate-700">1. Tenancy start date<input type="date" id="agStart" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+          <label class="text-xs font-bold text-slate-700">3. Rent payable from<input type="date" id="agRentStart" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+        </div>
+        <label class="block text-xs font-bold text-slate-700">1. Property address<input type="text" id="agAddress" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <label class="text-xs font-bold text-slate-700">2. Advance ₹<input type="number" id="agAdvance" min="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+          <label class="text-xs font-bold text-slate-700">3. Monthly rent ₹<input type="number" id="agRent" min="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+          <label class="text-xs font-bold text-slate-700">4. EB ₹ per unit<input type="number" id="agEbRate" min="0" step="0.5" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+          <label class="text-xs font-bold text-slate-700">4. Starting meter reading<input type="number" id="agMeter" min="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+          <label class="text-xs font-bold text-slate-700">5. Motor ₹ / month<input type="number" id="agMotor" min="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+          <label class="text-xs font-bold text-slate-700">6. Vacating charges ₹<input type="number" id="agVacate" min="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="text-xs font-bold text-slate-700">7. Bulbs provided<input type="number" id="agBulbs" min="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+          <label class="text-xs font-bold text-slate-700 sm:col-span-2">7. Where (Bathroom / Room / Hall / Kitchen)<input type="text" id="agBulbPlaces" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+        </div>
+        <label class="block text-xs font-bold text-slate-700">8. Wall nuts currently fixed<input type="number" id="agNuts" min="0" class="mt-1 w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" /></label>
+        <label class="block text-xs font-bold text-slate-700">Tenant names (one per line)<textarea id="agTenants" rows="4" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal" placeholder="Tenant 1&#10;Tenant 2"></textarea></label>
+        <p class="text-[11px] text-slate-500">Saved only in this browser. Blank fields print as blank lines to fill by hand. In the print window, choose “Save as PDF” to get a file.</p>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" onclick="closeModal('agreementModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">← Back</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">Save &amp; Print / PDF</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="agreementPrintRoot"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Saved!</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'smart_tolet_portal_v3';
+
+    const DEFAULT_SETTINGS = {
+      ownerName: 'Dharm Dev Jha',
+      ownerPhone: '+91 81226 69908',
+      landlordPinHash: ''
+    };
+
+    const DEFAULT_LOCATIONS = [
+      {
+        id: 'loc-tvt-12',
+        key: 'Tiruvottiyur - 12th Street',
+        areaGroup: 'Tiruvottiyur',
+        addressDetail: '12th Street, Kalaignar Nagar, Tiruvottiyur',
+        subtitle: '1BHK, 2BHK, 1BK (Attached) & 2× 1BK sharing 1 Common Bathroom'
+      },
+      {
+        id: 'loc-tvt-10',
+        key: 'Tiruvottiyur - 10th Street',
+        areaGroup: 'Tiruvottiyur',
+        addressDetail: '10th Street, Kalaignar Nagar, Tiruvottiyur',
+        subtitle: '2× 1BHK, 1B (Attached) & 2× 1B sharing 1 Common Bathroom'
+      },
+      {
+        id: 'loc-ndb',
+        key: 'Nandiambakkam',
+        areaGroup: 'Nandiambakkam',
+        addressDetail: 'Nandiambakkam (Near Railway Station / Main Road)',
+        subtitle: 'Block A & Block B Portions'
+      }
+    ];
+
+    // Exact 18-unit inventory with structured To-Let Post Template & Property Category fields
+    const DEFAULT_UNITS = [
+      // 1. Place Tiruvottiyur (12th Street, Kalaignar Nagar) - 7 Units
+      {
+        id: 't12-1',
+        location: 'Tiruvottiyur - 12th Street',
+        addressDetail: '12th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'House #1 (12th St)',
+        type: '1BHK',
+        bathroom: '1 Attached Bathroom',
+        floor: 'GROUND',
+        allowedTenants: 'FAMILY_OR_BACHELORS',
+        ebType: 'SEPARATE_EB',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: '',
+        rent: 7500,
+        deposit: 25000,
+        features: '1 Bedroom, Hall, Kitchen, Good Ventilation',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: true
+      },
+      {
+        id: 't12-2',
+        location: 'Tiruvottiyur - 12th Street',
+        addressDetail: '12th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'House #2 (12th St)',
+        type: '2BHK',
+        bathroom: '1 Attached Bathroom',
+        floor: 'FIRST',
+        allowedTenants: 'FAMILY_ONLY',
+        ebType: 'SEPARATE_EB',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: '',
+        rent: 11500,
+        deposit: 40000,
+        features: 'Spacious 2 Bedrooms, Large Hall, Kitchen, Balcony',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 't12-3',
+        location: 'Tiruvottiyur - 12th Street',
+        addressDetail: '12th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'House #3 (12th St)',
+        type: '1BHK',
+        bathroom: '1 Attached Bathroom',
+        floor: 'FIRST',
+        allowedTenants: 'FAMILY_ONLY',
+        ebType: 'SEPARATE_EB',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: '',
+        rent: 7500,
+        deposit: 25000,
+        features: '1 Bedroom, Hall, Kitchen',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 't12-4',
+        location: 'Tiruvottiyur - 12th Street',
+        addressDetail: '12th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'House #4 (12th St)',
+        type: '1BHK',
+        bathroom: '1 Attached Bathroom',
+        floor: 'SECOND',
+        allowedTenants: 'FAMILY_OR_BACHELORS',
+        ebType: 'SEPARATE_EB',
+        waterType: 'BOREWELL',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: '',
+        rent: 7500,
+        deposit: 25000,
+        features: '1 Bedroom, Hall, Kitchen',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 't12-5',
+        location: 'Tiruvottiyur - 12th Street',
+        addressDetail: '12th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'Portion #5 (12th St)',
+        type: '1BK',
+        bathroom: '1 Attached Bathroom',
+        floor: 'GROUND',
+        allowedTenants: 'FAMILY_OR_BACHELORS',
+        ebType: 'SUB_METER',
+        waterType: 'BOREWELL',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: '',
+        rent: 5500,
+        deposit: 15000,
+        features: '1 Room, Kitchen, Private Attached Bathroom',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 't12-6',
+        location: 'Tiruvottiyur - 12th Street',
+        addressDetail: '12th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'Portion #6 (12th St)',
+        type: '1BK',
+        bathroom: '1 Common Bathroom',
+        floor: 'FIRST',
+        allowedTenants: 'BACHELORS_WELCOME',
+        ebType: 'SUB_METER',
+        waterType: 'BOREWELL',
+        parkingType: 'OUTSIDE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Shares 1 Common Bathroom with Portion #7',
+        rent: 4200,
+        deposit: 10000,
+        features: '1 Room + Kitchen, Clean Shared Bathroom',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: true
+      },
+      {
+        id: 't12-7',
+        location: 'Tiruvottiyur - 12th Street',
+        addressDetail: '12th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'Portion #7 (12th St)',
+        type: '1BK',
+        bathroom: '1 Common Bathroom',
+        floor: 'FIRST',
+        allowedTenants: 'BACHELORS_WELCOME',
+        ebType: 'SUB_METER',
+        waterType: 'BOREWELL',
+        parkingType: 'OUTSIDE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Shares 1 Common Bathroom with Portion #6',
+        rent: 4200,
+        deposit: 10000,
+        features: '1 Room + Kitchen, Clean Shared Bathroom',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+
+      // 2. Place Tiruvottiyur (10th Street, Kalaignar Nagar) - 5 Units
+      {
+        id: 't10-1',
+        location: 'Tiruvottiyur - 10th Street',
+        addressDetail: '10th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'House #1 (10th St)',
+        type: '1BHK',
+        bathroom: '1 Attached Bathroom',
+        floor: 'GROUND',
+        allowedTenants: 'FAMILY_ONLY',
+        ebType: 'SEPARATE_EB',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: '',
+        rent: 7200,
+        deposit: 20000,
+        features: '1 Bedroom, Hall, Kitchen, Attached Bathroom',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 't10-2',
+        location: 'Tiruvottiyur - 10th Street',
+        addressDetail: '10th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'House #2 (10th St)',
+        type: '1BHK',
+        bathroom: '1 Attached Bathroom',
+        floor: 'FIRST',
+        allowedTenants: 'FAMILY_OR_BACHELORS',
+        ebType: 'SEPARATE_EB',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: '',
+        rent: 7200,
+        deposit: 20000,
+        features: '1 Bedroom, Hall, Kitchen, Good Airflow',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: true
+      },
+      {
+        id: 't10-3',
+        location: 'Tiruvottiyur - 10th Street',
+        addressDetail: '10th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'Room #3 (10th St)',
+        type: '1B',
+        bathroom: '1 Attached Bathroom',
+        floor: 'FIRST',
+        allowedTenants: 'BACHELORS_WELCOME',
+        ebType: 'SUB_METER',
+        waterType: 'BOREWELL',
+        parkingType: 'OUTSIDE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: '',
+        rent: 4500,
+        deposit: 10000,
+        features: 'Single Room with Private Attached Bathroom',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 't10-4',
+        location: 'Tiruvottiyur - 10th Street',
+        addressDetail: '10th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'Room #4 (10th St)',
+        type: '1B',
+        bathroom: '1 Common Bathroom',
+        floor: 'SECOND',
+        allowedTenants: 'BACHELORS_WELCOME',
+        ebType: 'SUB_METER',
+        waterType: 'BOREWELL',
+        parkingType: 'OUTSIDE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Shares 1 Common Bathroom with Room #5',
+        rent: 3500,
+        deposit: 8000,
+        features: 'Single Room, Shared Common Bathroom',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 't10-5',
+        location: 'Tiruvottiyur - 10th Street',
+        addressDetail: '10th Street, Kalaignar Nagar, Tiruvottiyur',
+        category: 'HOUSE',
+        unitLabel: 'Room #5 (10th St)',
+        type: '1B',
+        bathroom: '1 Common Bathroom',
+        floor: 'SECOND',
+        allowedTenants: 'BACHELORS_WELCOME',
+        ebType: 'SUB_METER',
+        waterType: 'BOREWELL',
+        parkingType: 'OUTSIDE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Shares 1 Common Bathroom with Room #4',
+        rent: 3500,
+        deposit: 8000,
+        features: 'Single Room, Shared Common Bathroom',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+
+      // 3. Place Nandiambakkam - 6 Units (2 Blocks of 3 sharing 1 Common Bathroom each)
+      {
+        id: 'ndb-a1',
+        location: 'Nandiambakkam',
+        addressDetail: 'Nandiambakkam (Near Railway Station / Main Road)',
+        category: 'HOUSE',
+        unitLabel: 'Block A - Unit 1',
+        type: '1BK',
+        bathroom: '1 Common Bathroom',
+        floor: 'GROUND',
+        allowedTenants: 'FAMILY_OR_BACHELORS',
+        ebType: 'SUB_METER',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Block A Group (3× 1BK share 1 Common Bathroom)',
+        rent: 3800,
+        deposit: 10000,
+        features: '1 Room + Kitchen, Near Railway Station',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: true
+      },
+      {
+        id: 'ndb-a2',
+        location: 'Nandiambakkam',
+        addressDetail: 'Nandiambakkam (Near Railway Station / Main Road)',
+        category: 'HOUSE',
+        unitLabel: 'Block A - Unit 2',
+        type: '1BK',
+        bathroom: '1 Common Bathroom',
+        floor: 'GROUND',
+        allowedTenants: 'FAMILY_OR_BACHELORS',
+        ebType: 'SUB_METER',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Block A Group (3× 1BK share 1 Common Bathroom)',
+        rent: 3800,
+        deposit: 10000,
+        features: '1 Room + Kitchen',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 'ndb-a3',
+        location: 'Nandiambakkam',
+        addressDetail: 'Nandiambakkam (Near Railway Station / Main Road)',
+        category: 'HOUSE',
+        unitLabel: 'Block A - Unit 3',
+        type: '1BK',
+        bathroom: '1 Common Bathroom',
+        floor: 'GROUND',
+        allowedTenants: 'FAMILY_OR_BACHELORS',
+        ebType: 'SUB_METER',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Block A Group (3× 1BK share 1 Common Bathroom)',
+        rent: 3800,
+        deposit: 10000,
+        features: '1 Room + Kitchen',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 'ndb-b1',
+        location: 'Nandiambakkam',
+        addressDetail: 'Nandiambakkam (Near Railway Station / Main Road)',
+        category: 'HOUSE',
+        unitLabel: 'Block B - Unit 1',
+        type: '1BK',
+        bathroom: '1 Common Bathroom',
+        floor: 'FIRST',
+        allowedTenants: 'FAMILY_OR_BACHELORS',
+        ebType: 'SUB_METER',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Block B Group (2× 1BK + 1× 1B share 1 Common Bathroom)',
+        rent: 3800,
+        deposit: 10000,
+        features: '1 Room + Kitchen',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 'ndb-b2',
+        location: 'Nandiambakkam',
+        addressDetail: 'Nandiambakkam (Near Railway Station / Main Road)',
+        category: 'HOUSE',
+        unitLabel: 'Block B - Unit 2',
+        type: '1BK',
+        bathroom: '1 Common Bathroom',
+        floor: 'FIRST',
+        allowedTenants: 'FAMILY_OR_BACHELORS',
+        ebType: 'SUB_METER',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Block B Group (2× 1BK + 1× 1B share 1 Common Bathroom)',
+        rent: 3800,
+        deposit: 10000,
+        features: '1 Room + Kitchen',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      },
+      {
+        id: 'ndb-b3',
+        location: 'Nandiambakkam',
+        addressDetail: 'Nandiambakkam (Near Railway Station / Main Road)',
+        category: 'HOUSE',
+        unitLabel: 'Block B - Unit 3',
+        type: '1B',
+        bathroom: '1 Common Bathroom',
+        floor: 'FIRST',
+        allowedTenants: 'BACHELORS_WELCOME',
+        ebType: 'SUB_METER',
+        waterType: '24_7_WATER',
+        parkingType: 'BIKE_PARKING',
+        availableFrom: 'IMMEDIATE',
+        groupNote: 'Block B Group (2× 1BK + 1× 1B share 1 Common Bathroom)',
+        rent: 3000,
+        deposit: 8000,
+        features: 'Single Room, Shared Common Bathroom',
+        imageUrl: '',
+        tour360Url: '',
+        privateTenant: '',
+        isAvailable: false
+      }
+    ];
+
+    // App State
+    let appState = {
+      locations: [],
+      units: [],
+      settings: { ...DEFAULT_SETTINGS },
+      isLandlordUnlocked: false,
+      activeVisitorArea: null,
+      tenantLocationFilter: 'ALL',
+      landlordLocationFilter: 'ALL',
+      posterArea: 'Tiruvottiyur',
+      lang: 'en' // 'en' | 'ta' | 'hi'
+    };
+
+    // Multi-Language Dictionary (English, Tamil, Hindi)
+    const TRANSLATIONS = {
+      en: {
+        brandTitle: 'Direct Owner To-Let',
+        selectLocationSub: 'Select Your Preferred Location',
+        qrPosterBtn: 'QR Wall Poster',
+        toLetTab: 'To-Let for Tenants',
+        stepChooseLoc: '📍 Step 1: Choose Location',
+        gateTitle: 'Which area are you looking to rent in?',
+        gateSubtitle: 'Select your preferred property location below so you only see available houses, shops, and offices in that area.',
+        tvtName: 'Tiruvottiyur',
+        tvtSubHeader: 'Tiruvottiyur — 10th & 12th Street, Kalaignar Nagar',
+        ndbName: 'Nandiambakkam',
+        ndbSubHeader: 'Nandiambakkam — Near Railway Station / Main Road',
+        heroTvtPill: 'Tiruvottiyur — Direct Owner Vacancy Board',
+        heroTvtHeading: 'Available Properties in Tiruvottiyur',
+        heroTvtDesc: 'Showing ONLY vacant properties in Kalaignar Nagar (10th & 12th Street), Tiruvottiyur. Direct owner contact—no brokerage.',
+        heroNdbPill: 'Nandiambakkam — Direct Owner Vacancy Board',
+        heroNdbHeading: 'Available Properties in Nandiambakkam',
+        heroNdbDesc: 'Showing ONLY vacant properties in Nandiambakkam. Direct owner contact—no brokerage.',
+        houseTypeLabel: 'Category / Type:',
+        allTypesOption: 'All Categories & Types',
+        catHouse: '🏠 House / Residential',
+        catShop: '🏪 Commercial Shop',
+        catOffice: '🏢 Office Space',
+        catWarehouse: '🏭 Godown / Warehouse',
+        catPg: '🛏️ PG / Hostel',
+        opt1BK: '1BK (1 Room + Kitchen)',
+        opt1B: '1B (Single Room)',
+        availableNow: 'Available Now',
+        view360: '360° View',
+        photoLayout: '📷 Photo & Layout',
+        perMonth: 'per month',
+        attachedBath: '1 Attached Bathroom',
+        commonBath: '1 Common Bathroom (Shared)',
+        advanceLabel: 'Advance',
+        callOwner: 'Call Owner',
+        whatsapp: 'WhatsApp',
+        noVacantTitle: 'No Vacant Properties Currently Available in',
+        noVacantDesc: 'All spaces in this area are currently occupied or no units match your filter.',
+        showAllAvailable: 'Show All Available in',
+        directOwnerFooter: 'Direct Owner',
+        lblAllowedTenants: 'Allowed / Suitable For',
+        lblFloor: 'Floor',
+        lblEb: 'EB Connection',
+        lblWater: 'Water / Shutter',
+        lblParking: 'Parking',
+        lblMoveIn: 'Availability',
+        allowedValues: {
+          FAMILY_ONLY: 'Family Only',
+          FAMILY_OR_BACHELORS: 'Family / Bachelors',
+          BACHELORS_WELCOME: 'Bachelors Welcome',
+          WORKING_WOMEN: 'Working Women / Students',
+          COMMERCIAL_RETAIL: 'Shop / Retail / Clinic',
+          OFFICE_IT: 'Office / Consultancy',
+          STORAGE_GODOWN: 'Storage / Godown'
+        },
+        floorValues: {
+          GROUND: 'Ground Floor',
+          FIRST: '1st Floor',
+          SECOND: '2nd Floor',
+          TERRACE: 'Terrace Portion'
+        },
+        ebValues: {
+          SEPARATE_EB: 'Separate EB Meter',
+          COMMERCIAL_EB: 'Commercial EB Meter',
+          SUB_METER: 'Sub-Meter',
+          INCLUDED: 'Included in Rent'
+        },
+        waterValues: {
+          '24_7_WATER': '24/7 Bore + Metro',
+          BOREWELL: '24/7 Borewell',
+          TIMED_WATER: 'Morning & Evening',
+          ROLLING_SHUTTER: 'Rolling Shutter + Water'
+        },
+        parkingValues: {
+          BIKE_PARKING: '2-Wheeler Parking',
+          CUSTOMER_PARKING: 'Customer Front Parking',
+          OUTSIDE_PARKING: 'Street Parking',
+          NO_PARKING: 'No Parking'
+        },
+        moveInValues: {
+          IMMEDIATE: 'Ready Immediately',
+          NEXT_MONTH: 'From 1st Next Month',
+          WITHIN_15_DAYS: 'Within 15 Days'
+        },
+        addrMap: {
+          '12th Street, Kalaignar Nagar, Tiruvottiyur': '12th Street, Kalaignar Nagar, Tiruvottiyur',
+          '10th Street, Kalaignar Nagar, Tiruvottiyur': '10th Street, Kalaignar Nagar, Tiruvottiyur',
+          'Nandiambakkam (Near Railway Station / Main Road)': 'Nandiambakkam (Near Railway Station / Main Road)'
+        }
+      },
+      ta: {
+        brandTitle: 'நேரடி உரிமையாளர் வாடகை (To-Let)',
+        selectLocationSub: 'உங்கள் இடத்தைத் தேர்ந்தெடுக்கவும்',
+        qrPosterBtn: 'QR சுவர் போஸ்டர்',
+        toLetTab: 'வாடகைக்கு காலியாக உள்ளவை',
+        stepChooseLoc: '📍 படி 1: இடத்தைத் தேர்ந்தெடுக்கவும்',
+        gateTitle: 'எந்தப் பகுதியில் வாடகைக்கு இடம் பார்க்கிறீர்கள்?',
+        gateSubtitle: 'அந்தப் பகுதியில் உள்ள காலி வீடுகள், கடைகள் மற்றும் அலுவலகங்களை மட்டும் பார்க்க கீழே உள்ள இடத்தைத் தேர்ந்தெடுக்கவும்.',
+        tvtName: 'திருவொற்றியூர்',
+        tvtSubHeader: 'திருவொற்றியூர் — 10வது & 12வது தெரு, கலைஞர் நகர்',
+        ndbName: 'நந்தியம்பாக்கம்',
+        ndbSubHeader: 'நந்தியம்பாக்கம் — ரயில் நிலையம் / மெயின் ரோடு அருகில்',
+        heroTvtPill: 'திருவொற்றியூர் — நேரடி உரிமையாளர் வாடகை பலகை',
+        heroTvtHeading: 'திருவொற்றியூரில் வாடகைக்கு காலியாக உள்ள இடங்கள்',
+        heroTvtDesc: 'கலைஞர் நகர் (10வது & 12வது தெரு), திருவொற்றியூரில் காலியாக உள்ள இடங்கள் மட்டும். புரோக்கர் கமிஷன் இல்லை.',
+        heroNdbPill: 'நந்தியம்பாக்கம் — நேரடி உரிமையாளர் வாடகை பலகை',
+        heroNdbHeading: 'நந்தியம்பாக்கத்தில் வாடகைக்கு காலியாக உள்ள இடங்கள்',
+        heroNdbDesc: 'நந்தியம்பாக்கத்தில் காலியாக உள்ள இடங்கள் மட்டும் காட்டப்படுகின்றன. நேரடி உரிமையாளர் தொடர்பு.',
+        houseTypeLabel: 'வகை:',
+        allTypesOption: 'அனைத்து வகைகள் (வீடு / கடை / அலுவலகம்)',
+        catHouse: '🏠 குடியிருப்பு வீடு (House)',
+        catShop: '🏪 கடை (Commercial Shop)',
+        catOffice: '🏢 அலுவலகம் (Office)',
+        catWarehouse: '🏭 குடோன் (Godown)',
+        catPg: '🛏️ விடுதி (PG / Hostel)',
+        opt1BK: '1BK (1 அறை + சமையலறை)',
+        opt1B: '1B (தனி அறை)',
+        availableNow: 'இப்போது காலியாக உள்ளது',
+        view360: '360° பார்வை',
+        photoLayout: '📷 புகைப்படம் & அமைப்பு',
+        perMonth: 'மாத வாடகை',
+        attachedBath: '1 அட்டாச் பாத்ரூம்',
+        commonBath: '1 பொது பாத்ரூம் (Shared)',
+        advanceLabel: 'அட்வான்ஸ்',
+        callOwner: 'அழைக்கவும்',
+        whatsapp: 'வாட்ஸ்அப்',
+        noVacantTitle: 'தற்போது காலி இடங்கள் இல்லை —',
+        noVacantDesc: 'இந்தப் பகுதியில் உள்ள அனைத்து இடங்களும் வாடகைக்கு விடப்பட்டுள்ளன.',
+        showAllAvailable: 'அனைத்து காலி இடங்களையும் காட்டு —',
+        directOwnerFooter: 'நேரடி உரிமையாளர்',
+        lblAllowedTenants: 'யார் தங்கலாம் / தொழில்',
+        lblFloor: 'தளம்',
+        lblEb: 'மின்சாரம் (EB)',
+        lblWater: 'தண்ணீர் / ஷட்டர்',
+        lblParking: 'பார்க்கிங்',
+        lblMoveIn: 'குடியேறும் நேரம்',
+        allowedValues: {
+          FAMILY_ONLY: 'குடும்பம் மட்டும் (Family Only)',
+          FAMILY_OR_BACHELORS: 'குடும்பம் / பேச்சிலர்ஸ்',
+          BACHELORS_WELCOME: 'பேச்சிலர்ஸ் / வேலை செய்பவர்கள்',
+          WORKING_WOMEN: 'வேலை செய்யும் பெண்கள்',
+          COMMERCIAL_RETAIL: 'கடை / கிளினிக் / வியாபாரம்',
+          OFFICE_IT: 'அலுவலகம் (Office)',
+          STORAGE_GODOWN: 'குடோன் / சேமிப்பு'
+        },
+        floorValues: {
+          GROUND: 'தரை தளம் (Ground)',
+          FIRST: 'முதல் தளம் (1st Floor)',
+          SECOND: 'இரண்டாம் தளம் (2nd Floor)',
+          TERRACE: 'மொட்டை மாடி வீடு'
+        },
+        ebValues: {
+          SEPARATE_EB: 'தனி EB மீட்டர்',
+          COMMERCIAL_EB: 'கமர்ஷியல் EB மீட்டர்',
+          SUB_METER: 'சப்-மீட்டர் (Sub-Meter)',
+          INCLUDED: 'வாடகையில் அடங்கும்'
+        },
+        waterValues: {
+          '24_7_WATER': '24/7 போர் + மெட்ரோ நீர்',
+          BOREWELL: '24/7 போர்வெல் தண்ணீர்',
+          TIMED_WATER: 'காலை & மாலை தண்ணீர்',
+          ROLLING_SHUTTER: 'ரோலிங் ஷட்டர் + தண்ணீர்'
+        },
+        parkingValues: {
+          BIKE_PARKING: 'பைக் பார்க்கிங் உண்டு',
+          CUSTOMER_PARKING: 'வாடிக்கையாளர் பார்க்கிங்',
+          OUTSIDE_PARKING: 'வெளியே பார்க்கிங்',
+          NO_PARKING: 'பார்க்கிங் இல்லை'
+        },
+        moveInValues: {
+          IMMEDIATE: 'உடனடியாக குடியேறலாம்',
+          NEXT_MONTH: 'அடுத்த மாதம் 1-ம் தேதி முதல்',
+          WITHIN_15_DAYS: '15 நாட்களில் தயாராகும்'
+        },
+        addrMap: {
+          '12th Street, Kalaignar Nagar, Tiruvottiyur': '12வது தெரு, கலைஞர் நகர், திருவொற்றியூர்',
+          '10th Street, Kalaignar Nagar, Tiruvottiyur': '10வது தெரு, கலைஞர் நகர், திருவொற்றியூர்',
+          'Nandiambakkam (Near Railway Station / Main Road)': 'நந்தியம்பாக்கம் (ரயில் நிலையம் / மெயின் ரோடு அருகில்)'
+        }
+      },
+      hi: {
+        brandTitle: 'सीधे मकान मालिक से किराया (To-Let)',
+        selectLocationSub: 'अपना पसंदीदा क्षेत्र चुनें',
+        qrPosterBtn: 'QR दीवार पोस्टर',
+        toLetTab: 'किराए के लिए उपलब्ध',
+        stepChooseLoc: '📍 चरण 1: क्षेत्र चुनें',
+        gateTitle: 'आप किस क्षेत्र में किराए पर जगह देख रहे हैं?',
+        gateSubtitle: 'केवल उस क्षेत्र के खाली मकान, दुकान और ऑफिस देखने के लिए नीचे अपना क्षेत्र चुनें।',
+        tvtName: 'तिरुवोट्टियूर',
+        tvtSubHeader: 'तिरुवोट्टियूर — 10वीं और 12वीं स्ट्रीट, कलैगनार नगर',
+        ndbName: 'नंदियांबक्कम',
+        ndbSubHeader: 'नंदियांबक्कम — रेलवे स्टेशन / मेन रोड के पास',
+        heroTvtPill: 'तिरुवोट्टियूर — सीधा मालिक किराया बोर्ड',
+        heroTvtHeading: 'तिरुवोट्टियूर में किराए के लिए उपलब्ध संपत्तियां',
+        heroTvtDesc: 'कलैगनार नगर (10वीं और 12वीं स्ट्रीट), तिरुवोट्टियूर में केवल खाली जगहें दिखाई जा रही हैं। कोई ब्रोकरेज नहीं।',
+        heroNdbPill: 'नंदियांबक्कम — सीधा मालिक किराया बोर्ड',
+        heroNdbHeading: 'नंदियांबक्कम में किराए के लिए उपलब्ध संपत्तियां',
+        heroNdbDesc: 'नंदियांबक्कम में केवल खाली जगहें दिखाई जा रही हैं। सीधे मालिक से संपर्क करें।',
+        houseTypeLabel: 'श्रेणी / प्रकार:',
+        allTypesOption: 'सभी श्रेणियां (मकान / दुकान / ऑफिस)',
+        catHouse: '🏠 मकान (House)',
+        catShop: '🏪 दुकान (Shop)',
+        catOffice: '🏢 ऑफिस (Office)',
+        catWarehouse: '🏭 गोदाम (Godown)',
+        catPg: '🛏️ पीजी / हॉस्टल (PG)',
+        opt1BK: '1BK (1 कमरा + किचन)',
+        opt1B: '1B (सिंगल रूम)',
+        availableNow: 'अभी उपलब्ध है',
+        view360: '360° व्यू',
+        photoLayout: '📷 फोटो और लेआउट',
+        perMonth: 'प्रति माह',
+        attachedBath: '1 अटैच्ड बाथरूम',
+        commonBath: '1 कॉमन बाथरूम (साझा)',
+        advanceLabel: 'एडवांस',
+        callOwner: 'कॉल करें',
+        whatsapp: 'व्हाट्सएप',
+        noVacantTitle: 'अभी कोई जगह खाली नहीं है —',
+        noVacantDesc: 'इस क्षेत्र की सभी संपत्तियां अभी भरी हुई हैं।',
+        showAllAvailable: 'सभी उपलब्ध जगहें देखें —',
+        directOwnerFooter: 'सीधे मालिक',
+        lblAllowedTenants: 'किरायेदार / व्यवसाय',
+        lblFloor: 'मंज़िल',
+        lblEb: 'बिजली (EB)',
+        lblWater: 'पानी / शटर सुविधा',
+        lblParking: 'पार्किंग',
+        lblMoveIn: 'उपलब्धता',
+        allowedValues: {
+          FAMILY_ONLY: 'केवल परिवार (Family Only)',
+          FAMILY_OR_BACHELORS: 'परिवार या बैचलर्स',
+          BACHELORS_WELCOME: 'बैचलर्स / नौकरीपेशा',
+          WORKING_WOMEN: 'कामकाजी महिलाएँ / छात्राएँ',
+          COMMERCIAL_RETAIL: 'दुकान / क्लिनिक / रिटेल',
+          OFFICE_IT: 'ऑफिस / कंसल्टेंसी',
+          STORAGE_GODOWN: 'गोदाम / स्टोरेज'
+        },
+        floorValues: {
+          GROUND: 'ग्राउंड फ्लोर',
+          FIRST: 'पहली मंज़िल',
+          SECOND: 'दूसरी मंज़िल',
+          TERRACE: 'छत वाला कमरा'
+        },
+        ebValues: {
+          SEPARATE_EB: 'अलग EB मीटर',
+          COMMERCIAL_EB: 'कमर्शियल EB मीटर',
+          SUB_METER: 'सब-मीटर',
+          INCLUDED: 'किराए में शामिल'
+        },
+        waterValues: {
+          '24_7_WATER': '24/7 बोरवेल + मेट्रो पानी',
+          BOREWELL: '24/7 बोरवेल पानी',
+          TIMED_WATER: 'सुबह और शाम पानी',
+          ROLLING_SHUTTER: 'रोलिंग शटर + पानी'
+        },
+        parkingValues: {
+          BIKE_PARKING: 'बाइक पार्किंग उपलब्ध',
+          CUSTOMER_PARKING: 'कस्टमर फ्रंट पार्किंग',
+          OUTSIDE_PARKING: 'बाहर पार्किंग',
+          NO_PARKING: 'पार्किंग नहीं'
+        },
+        moveInValues: {
+          IMMEDIATE: 'तुरंत उपलब्ध',
+          NEXT_MONTH: 'अगले महीने की 1 तारीख से',
+          WITHIN_15_DAYS: '15 दिनों के भीतर'
+        },
+        addrMap: {
+          '12th Street, Kalaignar Nagar, Tiruvottiyur': '12वीं स्ट्रीट, कलैगनार नगर, तिरुवोट्टियूर',
+          '10th Street, Kalaignar Nagar, Tiruvottiyur': '10वीं स्ट्रीट, कलैगनार नगर, तिरुवोट्टियूर',
+          'Nandiambakkam (Near Railway Station / Main Road)': 'नंदियांबक्कम (रेलवे स्टेशन / मेन रोड के पास)'
+        }
+      }
+    };
+
+    function t(key) {
+      const dict = TRANSLATIONS[appState.lang] || TRANSLATIONS.en;
+      return dict[key] || TRANSLATIONS.en[key] || key;
+    }
+
+    function tNested(group, code) {
+      const dict = TRANSLATIONS[appState.lang] || TRANSLATIONS.en;
+      return (dict[group] && dict[group][code]) || (TRANSLATIONS.en[group] && TRANSLATIONS.en[group][code]) || code;
+    }
+
+    function translateAddress(rawAddr) {
+      const dict = TRANSLATIONS[appState.lang] || TRANSLATIONS.en;
+      return (dict.addrMap && dict.addrMap[rawAddr]) || rawAddr;
+    }
+
+    function setLanguage(langCode) {
+      if (!TRANSLATIONS[langCode]) return;
+      appState.lang = langCode;
+      try {
+        localStorage.setItem('smart_tolet_lang', langCode);
+      } catch (e) {}
+      applyStaticTranslations();
+      renderTenantView();
+    }
+
+    function applyStaticTranslations() {
+      ['en', 'ta', 'hi'].forEach(code => {
+        const btn = document.getElementById(`langBtn-${code}`);
+        if (!btn) return;
+        if (code === appState.lang) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-emerald-600 text-white shadow-xs';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      document.getElementById('headerBrandTitle').textContent = t('brandTitle');
+      document.getElementById('btnQrPosterLabel').textContent = t('qrPosterBtn');
+      document.getElementById('tabToLetLabel').textContent = t('toLetTab');
+
+      document.getElementById('gateTitle').textContent = t('gateTitle');
+      document.getElementById('gateSubtitle').textContent = t('gateSubtitle');
+
+      document.getElementById('lblHouseTypeFilter').textContent = t('houseTypeLabel');
+      const sel = document.getElementById('tenantTypeFilter');
+      if (sel) {
+        const prevVal = sel.value || 'ALL';
+        sel.innerHTML = `
+          <option value="ALL">${escapeHtml(t('allTypesOption'))}</option>
+          <option value="CAT:HOUSE">${escapeHtml(t('catHouse'))}</option>
+          <option value="CAT:SHOP">${escapeHtml(t('catShop'))}</option>
+          <option value="CAT:OFFICE">${escapeHtml(t('catOffice'))}</option>
+          <option value="CAT:WAREHOUSE">${escapeHtml(t('catWarehouse'))}</option>
+          <option value="2BHK">2BHK</option>
+          <option value="1BHK">1BHK</option>
+          <option value="1BK">${escapeHtml(t('opt1BK'))}</option>
+          <option value="1B">${escapeHtml(t('opt1B'))}</option>
+        `;
+        sel.value = prevVal;
+      }
+    }
+
+    function getUniqueAreaGroups() {
+      const seen = new Set();
+      const groups = [];
+      appState.locations.forEach(loc => {
+        const grp = (loc.areaGroup || loc.key).trim();
+        if (!seen.has(grp.toLowerCase())) {
+          seen.add(grp.toLowerCase());
+          groups.push(grp);
+        }
+      });
+      return groups;
+    }
+
+    function selectVisitorArea(areaKey) {
+      appState.activeVisitorArea = areaKey;
+      appState.tenantLocationFilter = 'ALL';
+      const typeFilter = document.getElementById('tenantTypeFilter');
+      if (typeFilter) typeFilter.value = 'ALL';
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('area', areaKey.toLowerCase());
+        window.history.replaceState({}, '', url);
+      } catch (e) {}
+
+      renderTenantView();
+    }
+
+    function detectInitialVisitorArea() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const areaParam = (params.get('area') || '').trim().toLowerCase();
+        if (!areaParam) {
+          appState.activeVisitorArea = null;
+          return;
+        }
+        const groups = getUniqueAreaGroups();
+        const matched = groups.find(g => g.toLowerCase() === areaParam || (areaParam === 'tiruvottur' && g.toLowerCase() === 'tiruvottiyur'));
+        appState.activeVisitorArea = matched || null;
+        appState.tenantLocationFilter = 'ALL';
+      } catch (e) {
+        appState.activeVisitorArea = null;
+      }
+    }
+
+    function openAreaSelectorGate() {
+      appState.activeVisitorArea = null;
+      renderTenantView();
+    }
+
+    function setTenantFilter(locKey) {
+      appState.tenantLocationFilter = locKey;
+      renderTenantView();
+    }
+
+    function setLandlordFilter(locKey) {
+      appState.landlordLocationFilter = locKey;
+      renderLandlordView();
+    }
+
+    function updateFooterInfo() {
+      const footer = document.getElementById('footerContactSummary');
+      if (!footer) return;
+      const areas = getUniqueAreaGroups().join(' • ');
+      footer.textContent = `${t('directOwnerFooter')}: ${appState.settings.ownerName} (${appState.settings.ownerPhone}) • ${areas}`;
+    }
+
+    // Render Tenant View (DYNAMICALLY ISOLATED BY AREA GROUP + CATEGORY SUPPORT)
+    function renderTenantView() {
+      const gateDiv = document.getElementById('areaGateContainer');
+      const boardDiv = document.getElementById('tenantActiveBoard');
+      const changeAreaBtn = document.getElementById('btnChangeAreaPill');
+      const headerSubtitle = document.getElementById('headerLocationSubtitle');
+      const container = document.getElementById('tenantCardsContainer');
+      const typeFilter = document.getElementById('tenantTypeFilter').value;
+
+      updateFooterInfo();
+
+      const areaGroups = getUniqueAreaGroups();
+
+      if (!appState.activeVisitorArea) {
+        gateDiv.classList.remove('hidden');
+        boardDiv.classList.add('hidden');
+        changeAreaBtn.classList.add('hidden');
+        headerSubtitle.textContent = t('selectLocationSub');
+        document.getElementById('tenantTabBadge').textContent = appState.units.filter(u => u.isAvailable).length;
+
+        const gateGrid = gateDiv.querySelector('.grid');
+        if (gateGrid) {
+          gateGrid.innerHTML = areaGroups.map((grp, idx) => {
+            const subLocs = appState.locations.filter(l => (l.areaGroup || l.key).toLowerCase() === grp.toLowerCase());
+            const desc = subLocs.map(s => s.key).join(' • ');
+            const badgeColor = idx % 2 === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800';
+            const displayName = grp.toLowerCase() === 'tiruvottiyur' ? t('tvtName') : grp.toLowerCase() === 'nandiambakkam' ? t('ndbName') : grp;
+
+            return `
+              <button
+                type="button"
+                onclick="selectVisitorArea('${escapeHtml(grp)}')"
+                class="p-5 rounded-2xl border-2 border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/40 transition group flex flex-col justify-between text-left"
+              >
+                <div>
+                  <span class="inline-block px-2.5 py-1 rounded-lg ${badgeColor} text-xs font-extrabold mb-2">
+                    📍 ${escapeHtml(grp)}
+                  </span>
+                  <h3 class="text-lg font-black text-slate-900 group-hover:text-emerald-700">
+                    ${escapeHtml(displayName)}
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-1">
+                    ${escapeHtml(desc)}
+                  </p>
+                </div>
+                <span class="mt-4 text-xs font-extrabold text-emerald-700 flex items-center gap-1">
+                  View ${escapeHtml(displayName)} Properties →
+                </span>
+              </button>
+            `;
+          }).join('');
+        }
+        return;
+      }
+
+      gateDiv.classList.add('hidden');
+      boardDiv.classList.remove('hidden');
+      changeAreaBtn.classList.remove('hidden');
+
+      const activeArea = appState.activeVisitorArea;
+      const isTvt = activeArea.toLowerCase() === 'tiruvottiyur';
+      const isNdb = activeArea.toLowerCase() === 'nandiambakkam';
+      const displayAreaName = isTvt ? t('tvtName') : isNdb ? t('ndbName') : activeArea;
+
+      document.getElementById('currentAreaBadgeText').textContent = displayAreaName;
+      headerSubtitle.textContent = isTvt ? t('tvtSubHeader') : isNdb ? t('ndbSubHeader') : `${activeArea} — To-Let Board`;
+
+      document.getElementById('heroAreaPillText').textContent = isTvt ? t('heroTvtPill') : isNdb ? t('heroNdbPill') : `${activeArea} — Direct Owner Vacancy Board`;
+      document.getElementById('heroAreaHeading').textContent = isTvt ? t('heroTvtHeading') : isNdb ? t('heroNdbHeading') : `Available Properties in ${activeArea}`;
+      document.getElementById('heroAreaDescription').textContent = isTvt ? t('heroTvtDesc') : isNdb ? t('heroNdbDesc') : `Showing ONLY vacant houses, shops, and offices in ${activeArea}. Direct owner contact—no brokerage.`;
+
+      const subLocationsInArea = appState.locations.filter(l => (l.areaGroup || l.key).toLowerCase() === activeArea.toLowerCase());
+      const filterBar = document.getElementById('tenantLocationFilters');
+
+      if (subLocationsInArea.length > 1) {
+        filterBar.innerHTML = `
+          <button onclick="setTenantFilter('ALL')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold ${appState.tenantLocationFilter === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} transition">
+            All in ${escapeHtml(displayAreaName)}
+          </button>
+          ${subLocationsInArea.map(sl => `
+            <button onclick="setTenantFilter('${escapeHtml(sl.key)}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold ${appState.tenantLocationFilter === sl.key ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} transition">
+              ${escapeHtml(sl.key)}
+            </button>
+          `).join('')}
+        `;
+      } else {
+        filterBar.innerHTML = `
+          <span class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-sky-900 border border-sky-200">
+            📍 ${escapeHtml(displayAreaName)} Properties Only
+          </span>
+        `;
+      }
+
+      const validLocationKeys = new Set(subLocationsInArea.map(s => s.key));
+      const areaAvailable = appState.units.filter(u => u.isAvailable && validLocationKeys.has(u.location));
+
+      document.getElementById('tenantTabBadge').textContent = areaAvailable.length;
+
+      const filtered = areaAvailable.filter(u => {
+        const matchSubLoc = appState.tenantLocationFilter === 'ALL' || u.location === appState.tenantLocationFilter;
+        const unitCat = u.category || 'HOUSE';
+        const matchType =
+          typeFilter === 'ALL' ||
+          (typeFilter.startsWith('CAT:') && unitCat === typeFilter.replace('CAT:', '')) ||
+          u.type === typeFilter;
+        return matchSubLoc && matchType;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-xs">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+              🏢
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(t('noVacantTitle'))} ${escapeHtml(displayAreaName)}</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+              ${escapeHtml(t('noVacantDesc'))}
+            </p>
+            ${
+              areaAvailable.length > 0
+                ? `<button onclick="setTenantFilter('ALL'); document.getElementById('tenantTypeFilter').value='ALL'; renderTenantView();" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${escapeHtml(t('showAllAvailable'))} ${escapeHtml(displayAreaName)} (${areaAvailable.length})</button>`
+                : ''
+            }
+          </div>
+        `;
+        return;
+      }
+
+      const cleanPhone = appState.settings.ownerPhone.replace(/[^0-9+]/g, '');
+      const waNumber = cleanPhone.replace('+', '');
+
+      const categoryBadges = {
+        HOUSE: { icon: '🏠', label: 'House', cls: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+        SHOP: { icon: '🏪', label: 'Shop', cls: 'bg-purple-50 text-purple-800 border-purple-200' },
+        OFFICE: { icon: '🏢', label: 'Office', cls: 'bg-blue-50 text-blue-800 border-blue-200' },
+        WAREHOUSE: { icon: '🏭', label: 'Godown', cls: 'bg-orange-50 text-orange-800 border-orange-200' },
+        PG: { icon: '🛏️', label: 'PG / Hostel', cls: 'bg-teal-50 text-teal-800 border-teal-200' }
+      };
+
+      container.innerHTML = filtered
+        .map(unit => {
+          const isAttached = unit.bathroom.toLowerCase().includes('attached');
+          const bathBadgeClass = isAttached
+            ? 'bg-sky-50 text-sky-800 border-sky-200'
+            : 'bg-amber-50 text-amber-800 border-amber-200';
+          const bathLabel = isAttached ? t('attachedBath') : unit.bathroom.toLowerCase().includes('common') ? t('commonBath') : unit.bathroom;
+
+          const catObj = categoryBadges[unit.category || 'HOUSE'] || categoryBadges.HOUSE;
+          const allowedLabel = tNested('allowedValues', unit.allowedTenants || 'FAMILY_OR_BACHELORS');
+          const floorLabel = tNested('floorValues', unit.floor || 'GROUND');
+          const ebLabel = tNested('ebValues', unit.ebType || 'SEPARATE_EB');
+          const waterLabel = tNested('waterValues', unit.waterType || '24_7_WATER');
+          const parkingLabel = tNested('parkingValues', unit.parkingType || 'BIKE_PARKING');
+          const moveInLabel = tNested('moveInValues', unit.availableFrom || 'IMMEDIATE');
+
+          const previewImg = unit.imageUrl && unit.imageUrl.trim()
+            ? unit.imageUrl.trim()
+            : getDefaultHousePreviewSvg(unit);
+
+          const waText = encodeURIComponent(
+            `Hello ${appState.settings.ownerName}, I scanned your To-Let board and I am interested in the ${catObj.label} - ${unit.type} (${unit.unitLabel}) at ${unit.addressDetail} listed for ₹${unit.rent.toLocaleString('en-IN')}/month.`
+          );
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
+              <div>
+                <!-- Card Top Status Header -->
+                <div class="px-5 py-3 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold tracking-wide uppercase">
+                      <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                      ${escapeHtml(t('availableNow'))}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${catObj.cls}">
+                      ${catObj.icon} ${escapeHtml(catObj.label)}
+                    </span>
+                  </div>
+                  <span class="text-xs font-bold text-slate-600">${escapeHtml(unit.unitLabel)}</span>
+                </div>
+
+                <!-- Photo Preview + 360° Virtual View Launch Button -->
+                <div class="relative h-40 bg-slate-100 overflow-hidden group">
+                  <img
+                    src="${escapeHtml(previewImg)}"
+                    alt="${escapeHtml(unit.type)} - ${escapeHtml(unit.unitLabel)}"
+                    onerror="this.src='${getDefaultHousePreviewSvg(unit)}'"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/15 to-transparent"></div>
+
+                  <button
+                    type="button"
+                    onclick="openTour360Modal('${unit.id}')"
+                    class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-600 text-white border border-white/20 text-xs font-extrabold flex items-center gap-1.5 shadow-lg backdrop-blur-xs transition"
+                  >
+                    <span>🔄</span>
+                    <span>${escapeHtml(t('view360'))}</span>
+                  </button>
+
+                  <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 text-white text-[11px] font-semibold backdrop-blur-xs">
+                    ${escapeHtml(t('photoLayout'))}
+                  </span>
+                </div>
+
+                <!-- Card Main Details -->
+                <div class="p-5 space-y-4">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 class="text-2xl font-black text-slate-900 tracking-tight">${escapeHtml(unit.type)}</h3>
+                      <p class="text-xs font-semibold text-slate-500 mt-0.5 flex items-center gap-1">
+                        <span>📍</span>
+                        <span>${escapeHtml(translateAddress(unit.addressDetail))}</span>
+                      </p>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-xl font-black text-emerald-700">₹${Number(unit.rent).toLocaleString('en-IN')}</p>
+                      <p class="text-[11px] font-semibold text-slate-400">${escapeHtml(t('perMonth'))}</p>
+                    </div>
+                  </div>
+
+                  <!-- Bathroom & Deposit Pills -->
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg border text-xs font-bold ${bathBadgeClass}">
+                      🚿 ${escapeHtml(bathLabel)}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
+                      ${escapeHtml(t('advanceLabel'))}: ₹${Number(unit.deposit).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <!-- Structured To-Let Specification Grid -->
+                  <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs">
+                    <div class="bg-white p-2 rounded-lg border border-slate-100">
+                      <p class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(t('lblAllowedTenants'))}</p>
+                      <p class="font-extrabold text-emerald-800 mt-0.5">👤 ${escapeHtml(allowedLabel)}</p>
+                    </div>
+                    <div class="bg-white p-2 rounded-lg border border-slate-100">
+                      <p class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(t('lblFloor'))}</p>
+                      <p class="font-bold text-slate-800 mt-0.5">🏢 ${escapeHtml(floorLabel)}</p>
+                    </div>
+                    <div class="bg-white p-2 rounded-lg border border-slate-100">
+                      <p class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(t('lblEb'))}</p>
+                      <p class="font-bold text-slate-800 mt-0.5">⚡ ${escapeHtml(ebLabel)}</p>
+                    </div>
+                    <div class="bg-white p-2 rounded-lg border border-slate-100">
+                      <p class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(t('lblWater'))}</p>
+                      <p class="font-bold text-slate-800 mt-0.5">💧 ${escapeHtml(waterLabel)}</p>
+                    </div>
+                    <div class="bg-white p-2 rounded-lg border border-slate-100">
+                      <p class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(t('lblParking'))}</p>
+                      <p class="font-bold text-slate-800 mt-0.5">🛵 ${escapeHtml(parkingLabel)}</p>
+                    </div>
+                    <div class="bg-white p-2 rounded-lg border border-slate-100">
+                      <p class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(t('lblMoveIn'))}</p>
+                      <p class="font-bold text-sky-800 mt-0.5">📅 ${escapeHtml(moveInLabel)}</p>
+                    </div>
+                  </div>
+
+                  ${
+                    unit.features
+                      ? `<p class="text-xs text-slate-600 px-1 leading-relaxed">✨ ${escapeHtml(unit.features)}</p>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <!-- Direct Owner Call / WhatsApp Buttons -->
+              <div class="px-5 pb-5 pt-1 grid grid-cols-2 gap-2.5">
+                <a
+                  href="tel:${escapeHtml(cleanPhone)}"
+                  class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shadow-xs"
+                >
+                  <span>📞</span>
+                  <span>${escapeHtml(t('callOwner'))}</span>
+                </a>
+                <a
+                  href="https://wa.me/${escapeHtml(waNumber)}?text=${waText}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-xs"
+                >
+                  <span>💬</span>
+                  <span>${escapeHtml(t('whatsapp'))}</span>
+                </a>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // Load & Save State in LocalStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('smart_tolet_portal_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.locations = Array.isArray(parsed.locations) && parsed.locations.length > 0
+            ? parsed.locations
+            : structuredClone(DEFAULT_LOCATIONS);
+          appState.units = Array.isArray(parsed.units) && parsed.units.length > 0
+            ? parsed.units
+            : structuredClone(DEFAULT_UNITS);
+          appState.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+        } else {
+          appState.locations = structuredClone(DEFAULT_LOCATIONS);
+          appState.units = structuredClone(DEFAULT_UNITS);
+          appState.settings = { ...DEFAULT_SETTINGS };
+          saveState();
+        }
+      } catch (err) {
+        console.error('Failed to load state:', err);
+        appState.locations = structuredClone(DEFAULT_LOCATIONS);
+        appState.units = structuredClone(DEFAULT_UNITS);
+        appState.settings = { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            locations: appState.locations,
+            units: appState.units,
+            settings: appState.settings
+          })
+        );
+      } catch (err) {
+        console.error('Failed to save state:', err);
+      }
+    }
+
+    // Secret Landlord Authentication via Home Logo Click
+    async function hashPin(pin) {
+      const text = 'smart-tolet:' + pin;
+      try {
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (err) { /* fall through */ }
+      return 'plain:' + pin;
+    }
+
+    function needsPinSetup() {
+      const s = appState.settings;
+      const legacy = s.landlordPin && String(s.landlordPin) !== '1234';
+      return !s.landlordPinHash && !legacy;
+    }
+
+    let pinFails = 0;
+    let pinLockedUntil = 0;
+
+    function showPinError(msg) {
+      const el = document.getElementById('pinErrorMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function openLandlordSecretAccess() {
+      if (appState.isLandlordUnlocked) {
+        switchTab('landlord');
+        return;
+      }
+      const setup = needsPinSetup();
+      document.getElementById('pinIntroText').textContent = setup
+        ? 'First time here: create a secret 4–8 digit PIN. Only you will use it to manage listings on this device.'
+        : 'Enter your secret Landlord PIN to manage houses, shops, offices, and To-Let boards.';
+      document.getElementById('pinSubmitLabel').textContent = setup ? 'Create PIN' : 'Unlock Dashboard';
+      document.getElementById('landlordPinInput').value = '';
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      openModal('landlordPinModal');
+      setTimeout(() => document.getElementById('landlordPinInput').focus(), 100);
+    }
+
+    function finishUnlock() {
+      appState.isLandlordUnlocked = true;
+      closeModal('landlordPinModal');
+      const lockBtn = document.getElementById('btnLockLandlord');
+      lockBtn.classList.remove('hidden');
+      lockBtn.classList.add('inline-flex');
+      switchTab('landlord');
+    }
+
+    async function unlockLandlord(e) {
+      e.preventDefault();
+      const entered = document.getElementById('landlordPinInput').value.trim();
+      const s = appState.settings;
+
+      if (Date.now() < pinLockedUntil) {
+        showPinError('Too many attempts. Try again in a few seconds.');
+        return;
+      }
+
+      if (needsPinSetup()) {
+        if (!/^\d{4,8}$/.test(entered)) {
+          showPinError('PIN must be 4–8 digits.');
+          return;
+        }
+        s.landlordPinHash = await hashPin(entered);
+        delete s.landlordPin;
+        saveState();
+        finishUnlock();
+        showToast('PIN created. Landlord Dashboard unlocked');
+        return;
+      }
+
+      let ok = false;
+      if (s.landlordPinHash) {
+        ok = (await hashPin(entered)) === s.landlordPinHash;
+      } else if (String(s.landlordPin) === entered) {
+        // Migrate a legacy plain-text PIN to a hash
+        ok = true;
+        s.landlordPinHash = await hashPin(entered);
+        delete s.landlordPin;
+        saveState();
+      }
+
+      if (ok) {
+        pinFails = 0;
+        finishUnlock();
+        showToast('Landlord Dashboard unlocked');
+      } else {
+        pinFails++;
+        if (pinFails >= 5) {
+          pinFails = 0;
+          pinLockedUntil = Date.now() + 30000;
+          showPinError('Too many attempts. Locked for 30 seconds.');
+        } else {
+          showPinError('Incorrect PIN.');
+        }
+      }
+    }
+
+    function lockLandlord() {
+      appState.isLandlordUnlocked = false;
+      const lockBtn = document.getElementById('btnLockLandlord');
+      lockBtn.classList.add('hidden');
+      lockBtn.classList.remove('inline-flex');
+      switchTab('tenant');
+      showToast('Locked Landlord View');
+    }
+
+    function switchTab(tab) {
+      const tenantView = document.getElementById('tenantView');
+      const landlordView = document.getElementById('landlordView');
+      const tabTenantBtn = document.getElementById('tabTenantBtn');
+
+      if (tab === 'landlord' && appState.isLandlordUnlocked) {
+        tenantView.classList.add('hidden');
+        landlordView.classList.remove('hidden');
+        tabTenantBtn.classList.remove('border-emerald-600', 'text-emerald-700');
+        tabTenantBtn.classList.add('border-transparent', 'text-slate-500');
+        renderLandlordView();
+      } else {
+        landlordView.classList.add('hidden');
+        tenantView.classList.remove('hidden');
+        tabTenantBtn.classList.add('border-emerald-600', 'text-emerald-700');
+        tabTenantBtn.classList.remove('border-transparent', 'text-slate-500');
+        renderTenantView();
+      }
+    }
+
+    // Printable QR Wall Poster Modal
+    function openPosterModal() {
+      const groups = getUniqueAreaGroups();
+      if (appState.activeVisitorArea && groups.includes(appState.activeVisitorArea)) {
+        appState.posterArea = appState.activeVisitorArea;
+      } else {
+        appState.posterArea = groups[0] || 'Tiruvottiyur';
+      }
+
+      const tabsDiv = document.getElementById('posterAreaTabs');
+      tabsDiv.innerHTML = groups.map(grp => `
+        <button
+          type="button"
+          onclick="setPosterArea('${escapeHtml(grp)}')"
+          data-poster-area="${escapeHtml(grp)}"
+          class="poster-area-btn flex-1 py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-extrabold transition"
+        >
+          📍 ${escapeHtml(grp)} Poster
+        </button>
+      `).join('');
+
+      openModal('posterModal');
+      setPosterArea(appState.posterArea);
+    }
+
+    function setPosterArea(areaKey) {
+      appState.posterArea = areaKey;
+
+      document.querySelectorAll('.poster-area-btn').forEach(btn => {
+        if (btn.dataset.posterArea === areaKey) {
+          btn.className = 'poster-area-btn flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-xs transition';
+        } else {
+          btn.className = 'poster-area-btn flex-1 py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-extrabold transition';
+        }
+      });
+
+      const subLocs = appState.locations.filter(l => (l.areaGroup || l.key).toLowerCase() === areaKey.toLowerCase());
+      const subNames = subLocs.map(s => s.key).join(' • ');
+      const addresses = subLocs.map(s => s.addressDetail).join(' / ');
+
+      document.getElementById('posterAreaTitle').textContent = `${areaKey.toUpperCase()} (${subNames})`;
+      document.getElementById('posterRoomTypes').textContent = 'Houses • Shops • Offices • Rooms';
+      document.getElementById('posterScanHint').textContent = `Shows ONLY vacant properties available in ${areaKey} right now.`;
+      document.getElementById('posterAddressFooter').textContent = `Location: ${addresses}`;
+      document.getElementById('posterContactLine').textContent = `Owner Contact: ${appState.settings.ownerPhone} (${appState.settings.ownerName})`;
+
+      const slug = areaKey.toLowerCase().replace(/\s+/g, '-');
+      let qrTargetUrl = '';
+      try {
+        if (window.location.href.startsWith('http')) {
+          const urlObj = new URL(window.location.href);
+          urlObj.searchParams.set('area', areaKey.toLowerCase());
+          qrTargetUrl = urlObj.toString();
+        } else {
+          qrTargetUrl = `https://smart-tolet-board.local/?area=${encodeURIComponent(areaKey.toLowerCase())}`;
+        }
+      } catch (e) {
+        qrTargetUrl = `https://smart-tolet-board.local/?area=${encodeURIComponent(slug)}`;
+      }
+
+      if (window.QRious) {
+        new QRious({
+          element: document.getElementById('qrCanvas'),
+          value: qrTargetUrl,
+          size: 190,
+          level: 'H',
+          foreground: '#0f172a',
+          background: '#ffffff'
+        });
+      }
+    }
+
+    function downloadQrImage() {
+      const canvas = document.getElementById('qrCanvas');
+      if (!canvas) return;
+      const areaSlug = (appState.posterArea || 'Property').replace(/\s+/g, '-');
+      const link = document.createElement('a');
+      link.download = `To-Let-QR-${areaSlug}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`${appState.posterArea} QR Code PNG downloaded!`);
+    }
+
+    // Render Landlord View (ALL Units Grouped by Dynamic Property Locations)
+    function renderLandlordView() {
+      const container = document.getElementById('landlordGroupsContainer');
+      const statusFilter = document.getElementById('landlordStatusFilter').value;
+
+      const total = appState.units.length;
+      const availableCount = appState.units.filter(u => u.isAvailable).length;
+      const occupiedCount = total - availableCount;
+      const totalRent = appState.units.reduce((sum, u) => sum + (Number(u.rent) || 0), 0);
+
+      document.getElementById('kpiTotalUnits').textContent = total;
+      document.getElementById('kpiLocationCountSub').textContent = `Across ${appState.locations.length} Locations`;
+      document.getElementById('kpiAvailableUnits').textContent = availableCount;
+      document.getElementById('kpiOccupiedUnits').textContent = occupiedCount;
+      document.getElementById('kpiTotalRent').textContent = '₹' + totalRent.toLocaleString('en-IN');
+      document.getElementById('tenantTabBadge').textContent = availableCount;
+
+      const filterContainer = document.getElementById('landlordLocFilters');
+      filterContainer.innerHTML = `
+        <button onclick="setLandlordFilter('ALL')" data-loc="ALL" class="ll-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold ${appState.landlordLocationFilter === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">
+          All (${total})
+        </button>
+        ${appState.locations.map(loc => `
+          <button onclick="setLandlordFilter('${escapeHtml(loc.key)}')" data-loc="${escapeHtml(loc.key)}" class="ll-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${appState.landlordLocationFilter === loc.key ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">
+            ${escapeHtml(loc.key)}
+          </button>
+        `).join('')}
+      `;
+
+      const visibleLocations =
+        appState.landlordLocationFilter === 'ALL'
+          ? appState.locations
+          : appState.locations.filter(l => l.key === appState.landlordLocationFilter);
+
+      const catIcons = {
+        HOUSE: '🏠 House',
+        SHOP: '🏪 Shop',
+        OFFICE: '🏢 Office',
+        WAREHOUSE: '🏭 Godown',
+        PG: '🛏️ PG'
+      };
+
+      container.innerHTML = visibleLocations
+        .map(locObj => {
+          let unitsInLoc = appState.units.filter(u => u.location === locObj.key);
+          if (statusFilter === 'AVAILABLE') {
+            unitsInLoc = unitsInLoc.filter(u => u.isAvailable);
+          } else if (statusFilter === 'OCCUPIED') {
+            unitsInLoc = unitsInLoc.filter(u => !u.isAvailable);
+          }
+
+          const availInLoc = appState.units.filter(u => u.location === locObj.key && u.isAvailable).length;
+          const totalInLoc = appState.units.filter(u => u.location === locObj.key).length;
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <!-- Property Section Header -->
+              <div class="px-5 py-4 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base sm:text-lg font-extrabold tracking-tight">${escapeHtml(locObj.key)}</h3>
+                    <span class="px-2 py-0.5 rounded bg-white/15 text-[11px] font-bold text-emerald-300">QR Area: ${escapeHtml(locObj.areaGroup || locObj.key)}</span>
+                  </div>
+                  <p class="text-xs text-slate-300 mt-0.5">${escapeHtml(locObj.subtitle || locObj.addressDetail)}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-bold">
+                    Total: ${totalInLoc}
+                  </span>
+                  <span class="px-3 py-1 rounded-full ${availInLoc > 0 ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300'} text-xs font-bold">
+                    To-Let: ${availInLoc}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Units List -->
+              <div class="divide-y divide-slate-100">
+                ${
+                  unitsInLoc.length === 0
+                    ? `<div class="p-6 text-center text-xs text-slate-500">No units match the selected status filter in this location.</div>`
+                    : unitsInLoc
+                        .map(unit => {
+                          const isCommon = unit.bathroom.toLowerCase().includes('common');
+                          const allowedText = TRANSLATIONS.en.allowedValues[unit.allowedTenants || 'FAMILY_OR_BACHELORS'] || 'Family / Bachelors';
+                          const catBadge = catIcons[unit.category || 'HOUSE'] || '🏠 House';
+                          return `
+                            <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/80 transition ${
+                              unit.isAvailable ? 'bg-emerald-50/25' : ''
+                            }">
+                              <!-- Left Info -->
+                              <div class="space-y-1.5 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                  <span class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(unit.unitLabel)}</span>
+                                  <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 text-xs font-extrabold">${catBadge}</span>
+                                  <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-white text-xs font-bold">${escapeHtml(unit.type)}</span>
+                                  <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold ${
+                                    isCommon
+                                      ? 'bg-amber-100 text-amber-900 border border-amber-200'
+                                      : 'bg-sky-100 text-sky-900 border border-sky-200'
+                                  }">
+                                    ${escapeHtml(unit.bathroom)}
+                                  </span>
+                                  <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-xs font-bold">
+                                    👤 ${escapeHtml(allowedText)}
+                                  </span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                                  <span>Rent: <strong class="text-slate-900">₹${Number(unit.rent).toLocaleString('en-IN')}/mo</strong></span>
+                                  <span>Advance: <strong class="text-slate-900">₹${Number(unit.deposit).toLocaleString('en-IN')}</strong></span>
+                                  ${
+                                    unit.groupNote
+                                      ? `<span class="text-amber-700 font-semibold">• ${escapeHtml(unit.groupNote)}</span>`
+                                      : ''
+                                  }
+                                </div>
+
+                                ${
+                                  unit.privateTenant
+                                    ? `<p class="text-xs text-slate-500">🔒 Landlord Note: <span class="font-medium text-slate-700">${escapeHtml(unit.privateTenant)}</span></p>`
+                                    : ''
+                                }
+                              </div>
+
+                              <!-- Right Controls: Edit + Post to To-Let Toggle -->
+                              <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                                <button
+                                  type="button"
+                                  onclick="openEditModal('${unit.id}')"
+                                  class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition"
+                                >
+                                  ✏️ Edit Post
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onclick="openAgreementModal('${unit.id}')"
+                                  class="px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-bold text-sky-800 transition"
+                                >
+                                  📄 Agreement
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onclick="toggleUnitAvailability('${unit.id}')"
+                                  class="px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition shadow-xs ${
+                                    unit.isAvailable
+                                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                      : 'bg-slate-200 hover:bg-slate-300 text-slate-700'
+                                  }"
+                                >
+                                  <span class="w-2 h-2 rounded-full ${unit.isAvailable ? 'bg-white' : 'bg-slate-500'}"></span>
+                                  <span>${unit.isAvailable ? 'To-Let: ON (Public)' : 'Post to To-Let'}</span>
+                                </button>
+                              </div>
+                            </div>
+                          `;
+                        })
+                        .join('')
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function toggleUnitAvailability(unitId) {
+      const unit = appState.units.find(u => u.id === unitId);
+      if (!unit) return;
+      unit.isAvailable = !unit.isAvailable;
+      saveState();
+      renderLandlordView();
+      showToast(
+        unit.isAvailable
+          ? `${unit.unitLabel} is now LIVE on the public To-Let board!`
+          : `${unit.unitLabel} removed from public To-Let board.`
+      );
+    }
+
+    // Update form defaults smoothly when switching Property Category
+    function updateCategoryFormOptions() {
+      const cat = document.getElementById('editCategory').value;
+      const typeInput = document.getElementById('editType');
+      const bathSelect = document.getElementById('editBathroom');
+      const allowedSelect = document.getElementById('editAllowedTenants');
+      const ebSelect = document.getElementById('editEbType');
+
+      if (cat === 'SHOP') {
+        if (!typeInput.value || ['1BHK', '2BHK', '1BK', '1B'].includes(typeInput.value)) {
+          typeInput.value = 'Retail Shop (250 Sq.ft)';
+        }
+        bathSelect.value = 'Common Complex Washroom';
+        allowedSelect.value = 'COMMERCIAL_RETAIL';
+        ebSelect.value = 'COMMERCIAL_EB';
+      } else if (cat === 'OFFICE') {
+        if (!typeInput.value || ['1BHK', '2BHK', '1BK', '1B'].includes(typeInput.value)) {
+          typeInput.value = 'Office Space (450 Sq.ft)';
+        }
+        bathSelect.value = 'Private Washroom';
+        allowedSelect.value = 'OFFICE_IT';
+        ebSelect.value = 'COMMERCIAL_EB';
+      } else if (cat === 'WAREHOUSE') {
+        if (!typeInput.value || ['1BHK', '2BHK', '1BK', '1B'].includes(typeInput.value)) {
+          typeInput.value = 'Godown / Storage Shed';
+        }
+        bathSelect.value = 'No Bathroom';
+        allowedSelect.value = 'STORAGE_GODOWN';
+        ebSelect.value = 'COMMERCIAL_EB';
+      } else if (cat === 'PG') {
+        if (!typeInput.value || ['Retail Shop (250 Sq.ft)', 'Office Space (450 Sq.ft)'].includes(typeInput.value)) {
+          typeInput.value = '1B';
+        }
+        bathSelect.value = '1 Common Bathroom';
+        allowedSelect.value = 'BACHELORS_WELCOME';
+        ebSelect.value = 'INCLUDED';
+      } else {
+        if (!typeInput.value || typeInput.value.includes('Shop') || typeInput.value.includes('Office') || typeInput.value.includes('Godown')) {
+          typeInput.value = '1BHK';
+        }
+        bathSelect.value = '1 Attached Bathroom';
+        allowedSelect.value = 'FAMILY_ONLY';
+        ebSelect.value = 'SEPARATE_EB';
+      }
+    }
+
+    // Quick-Fill To-Let Preset Templates (House, Bachelors, Commercial Shop, Office)
+    function applyToLetTemplate(presetKey) {
+      if (presetKey === 'family_1bhk') {
+        document.getElementById('editCategory').value = 'HOUSE';
+        document.getElementById('editType').value = '1BHK';
+        document.getElementById('editBathroom').value = '1 Attached Bathroom';
+        document.getElementById('editAllowedTenants').value = 'FAMILY_ONLY';
+        document.getElementById('editEbType').value = 'SEPARATE_EB';
+        document.getElementById('editWaterType').value = '24_7_WATER';
+        document.getElementById('editParkingType').value = 'BIKE_PARKING';
+        document.getElementById('editAvailableFrom').value = 'IMMEDIATE';
+        document.getElementById('editFeatures').value = 'Good Ventilation, Calm Residential Area, Direct Owner';
+        showToast('Applied Family House To-Let Template');
+      } else if (presetKey === 'bachelor_1bk') {
+        document.getElementById('editCategory').value = 'HOUSE';
+        document.getElementById('editType').value = '1BK';
+        document.getElementById('editAllowedTenants').value = 'FAMILY_OR_BACHELORS';
+        document.getElementById('editEbType').value = 'SUB_METER';
+        document.getElementById('editWaterType').value = 'BOREWELL';
+        document.getElementById('editParkingType').value = 'BIKE_PARKING';
+        document.getElementById('editAvailableFrom').value = 'IMMEDIATE';
+        document.getElementById('editFeatures').value = 'Compact Room + Kitchen, Easy Bus & Train Access';
+        showToast('Applied Bachelors / 1BK Template');
+      } else if (presetKey === 'commercial_shop') {
+        document.getElementById('editCategory').value = 'SHOP';
+        document.getElementById('editType').value = 'Retail Shop (250 Sq.ft)';
+        document.getElementById('editBathroom').value = 'Common Complex Washroom';
+        document.getElementById('editFloor').value = 'GROUND';
+        document.getElementById('editAllowedTenants').value = 'COMMERCIAL_RETAIL';
+        document.getElementById('editEbType').value = 'COMMERCIAL_EB';
+        document.getElementById('editWaterType').value = 'ROLLING_SHUTTER';
+        document.getElementById('editParkingType').value = 'CUSTOMER_PARKING';
+        document.getElementById('editAvailableFrom').value = 'IMMEDIATE';
+        document.getElementById('editFeatures').value = 'Main Road Facing, High Footfall, Rolling Shutter, Nameboard Space';
+        showToast('Applied Commercial Shop Template');
+      } else if (presetKey === 'office_space') {
+        document.getElementById('editCategory').value = 'OFFICE';
+        document.getElementById('editType').value = 'Office Space (450 Sq.ft)';
+        document.getElementById('editBathroom').value = 'Private Washroom';
+        document.getElementById('editFloor').value = 'FIRST';
+        document.getElementById('editAllowedTenants').value = 'OFFICE_IT';
+        document.getElementById('editEbType').value = 'COMMERCIAL_EB';
+        document.getElementById('editWaterType').value = '24_7_WATER';
+        document.getElementById('editParkingType').value = 'CUSTOMER_PARKING';
+        document.getElementById('editAvailableFrom').value = 'IMMEDIATE';
+        document.getElementById('editFeatures').value = 'Well-Lit Hall, Ideal for Consultancy / Agency / Back-Office';
+        showToast('Applied Office Space Template');
+      }
+    }
+
+    function populateLocationDropdown() {
+      const sel = document.getElementById('editLocation');
+      sel.innerHTML = appState.locations.map(loc =>
+        `<option value="${escapeHtml(loc.key)}">${escapeHtml(loc.key)}</option>`
+      ).join('');
+    }
+
+    // Open Edit Unit Modal
+    function openEditModal(unitId) {
+      const unit = appState.units.find(u => u.id === unitId);
+      if (!unit) return;
+
+      populateLocationDropdown();
+      document.getElementById('editModalTitle').textContent = 'Edit To-Let Post & Property Details';
+      document.getElementById('editUnitId').value = unit.id;
+      document.getElementById('editLocation').value = unit.location;
+      document.getElementById('editCategory').value = unit.category || 'HOUSE';
+      document.getElementById('editUnitLabel').value = unit.unitLabel;
+      document.getElementById('editType').value = unit.type;
+      document.getElementById('editBathroom').value = unit.bathroom;
+      document.getElementById('editFloor').value = unit.floor || 'GROUND';
+      document.getElementById('editAllowedTenants').value = unit.allowedTenants || 'FAMILY_OR_BACHELORS';
+      document.getElementById('editEbType').value = unit.ebType || 'SEPARATE_EB';
+      document.getElementById('editWaterType').value = unit.waterType || '24_7_WATER';
+      document.getElementById('editParkingType').value = unit.parkingType || 'BIKE_PARKING';
+      document.getElementById('editAvailableFrom').value = unit.availableFrom || 'IMMEDIATE';
+      document.getElementById('editGroupNote').value = unit.groupNote || '';
+      document.getElementById('editRent').value = unit.rent;
+      document.getElementById('editDeposit').value = unit.deposit;
+      document.getElementById('editFeatures').value = unit.features || '';
+      document.getElementById('editImageUrl').value = unit.imageUrl || '';
+      document.getElementById('editTour360Url').value = unit.tour360Url || '';
+      document.getElementById('editPrivateTenant').value = unit.privateTenant || '';
+      document.getElementById('editIsAvailable').checked = unit.isAvailable;
+      document.getElementById('btnDeleteUnit').classList.remove('hidden');
+
+      openModal('editUnitModal');
+    }
+
+    // Open Add New Unit Modal
+    function openAddUnitModal() {
+      populateLocationDropdown();
+      document.getElementById('editModalTitle').textContent = 'Create New To-Let Post (House / Shop / Office)';
+      document.getElementById('editUnitId').value = 'NEW';
+      document.getElementById('editLocation').value = appState.locations[0]?.key || '';
+      document.getElementById('editCategory').value = 'HOUSE';
+      document.getElementById('editUnitLabel').value = '';
+      document.getElementById('editType').value = '1BHK';
+      document.getElementById('editBathroom').value = '1 Attached Bathroom';
+      document.getElementById('editFloor').value = 'GROUND';
+      document.getElementById('editAllowedTenants').value = 'FAMILY_ONLY';
+      document.getElementById('editEbType').value = 'SEPARATE_EB';
+      document.getElementById('editWaterType').value = '24_7_WATER';
+      document.getElementById('editParkingType').value = 'BIKE_PARKING';
+      document.getElementById('editAvailableFrom').value = 'IMMEDIATE';
+      document.getElementById('editGroupNote').value = '';
+      document.getElementById('editRent').value = 6500;
+      document.getElementById('editDeposit').value = 20000;
+      document.getElementById('editFeatures').value = '';
+      document.getElementById('editImageUrl').value = '';
+      document.getElementById('editTour360Url').value = '';
+      document.getElementById('editPrivateTenant').value = '';
+      document.getElementById('editIsAvailable').checked = true;
+      document.getElementById('btnDeleteUnit').classList.add('hidden');
+
+      openModal('editUnitModal');
+    }
+
+    function deleteCurrentUnit() {
+      const id = document.getElementById('editUnitId').value;
+      if (!id || id === 'NEW') return;
+      appState.units = appState.units.filter(u => u.id !== id);
+      saveState();
+      closeModal('editUnitModal');
+      renderLandlordView();
+      showToast('Property unit deleted');
+    }
+
+    // Save Edit / New Unit
+    function saveUnitEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('editUnitId').value;
+      const locKey = document.getElementById('editLocation').value;
+      const locObj = appState.locations.find(l => l.key === locKey);
+
+      const updatedData = {
+        location: locKey,
+        addressDetail: locObj ? locObj.addressDetail : locKey,
+        category: document.getElementById('editCategory').value,
+        unitLabel: document.getElementById('editUnitLabel').value.trim(),
+        type: document.getElementById('editType').value.trim(),
+        bathroom: document.getElementById('editBathroom').value,
+        floor: document.getElementById('editFloor').value,
+        allowedTenants: document.getElementById('editAllowedTenants').value,
+        ebType: document.getElementById('editEbType').value,
+        waterType: document.getElementById('editWaterType').value,
+        parkingType: document.getElementById('editParkingType').value,
+        availableFrom: document.getElementById('editAvailableFrom').value,
+        groupNote: document.getElementById('editGroupNote').value.trim(),
+        rent: Number(document.getElementById('editRent').value) || 0,
+        deposit: Number(document.getElementById('editDeposit').value) || 0,
+        features: document.getElementById('editFeatures').value.trim(),
+        imageUrl: document.getElementById('editImageUrl').value.trim(),
+        tour360Url: document.getElementById('editTour360Url').value.trim(),
+        privateTenant: document.getElementById('editPrivateTenant').value.trim(),
+        isAvailable: document.getElementById('editIsAvailable').checked
+      };
+
+      if (id === 'NEW') {
+        appState.units.push({
+          id: 'unit-' + Date.now(),
+          ...updatedData
+        });
+        showToast('New To-Let post created!');
+      } else {
+        const idx = appState.units.findIndex(u => u.id === id);
+        if (idx !== -1) {
+          appState.units[idx] = { ...appState.units[idx], ...updatedData };
+          showToast('To-Let post updated!');
+        }
+      }
+
+      saveState();
+      closeModal('editUnitModal');
+      renderLandlordView();
+    }
+
+    // Manage Property Locations (Add / Delete Locations for Multi-Landlord Flexibility)
+    function openManageLocationsModal() {
+      renderLocationsList();
+      openModal('manageLocationsModal');
+    }
+
+    function renderLocationsList() {
+      const listDiv = document.getElementById('locationsListContainer');
+      listDiv.innerHTML = appState.locations.map(loc => {
+        const unitCount = appState.units.filter(u => u.location === loc.key).length;
+        return `
+          <div class="p-3.5 bg-white flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(loc.key)}</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Area: ${escapeHtml(loc.areaGroup || loc.key)}</span>
+                <span class="text-xs text-slate-400">(${unitCount} units)</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(loc.addressDetail)}</p>
+            </div>
+            ${
+              appState.locations.length > 1
+                ? `<button type="button" onclick="deleteLocation('${loc.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Remove</button>`
+                : ''
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addNewLocation(e) {
+      e.preventDefault();
+      const areaGroup = document.getElementById('newLocAreaGroup').value.trim();
+      const key = document.getElementById('newLocName').value.trim();
+      const addressDetail = document.getElementById('newLocAddress').value.trim();
+      const subtitle = document.getElementById('newLocSubtitle').value.trim();
+
+      if (appState.locations.some(l => l.key.toLowerCase() === key.toLowerCase())) {
+        showToast('A location with this name already exists.');
+        return;
+      }
+
+      appState.locations.push({
+        id: 'loc-' + Date.now(),
+        key,
+        areaGroup,
+        addressDetail,
+        subtitle: subtitle || addressDetail
+      });
+
+      saveState();
+      document.getElementById('newLocAreaGroup').value = '';
+      document.getElementById('newLocName').value = '';
+      document.getElementById('newLocAddress').value = '';
+      document.getElementById('newLocSubtitle').value = '';
+      renderLocationsList();
+      renderLandlordView();
+      showToast(`Added new location: ${key}`);
+    }
+
+    function deleteLocation(locId) {
+      const target = appState.locations.find(l => l.id === locId);
+      if (!target) return;
+      appState.locations = appState.locations.filter(l => l.id !== locId);
+      appState.units = appState.units.filter(u => u.location !== target.key);
+      if (appState.landlordLocationFilter === target.key) {
+        appState.landlordLocationFilter = 'ALL';
+      }
+      saveState();
+      renderLocationsList();
+      renderLandlordView();
+      showToast(`Removed location: ${target.key}`);
+    }
+
+    // Owner Settings & PIN
+    function openSettingsModal() {
+      document.getElementById('settingOwnerName').value = appState.settings.ownerName;
+      document.getElementById('settingOwnerPhone').value = appState.settings.ownerPhone;
+      document.getElementById('settingLandlordPin').value = '';
+      openModal('settingsModal');
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      appState.settings.ownerName = document.getElementById('settingOwnerName').value.trim();
+      appState.settings.ownerPhone = document.getElementById('settingOwnerPhone').value.trim();
+      const newPin = document.getElementById('settingLandlordPin').value.trim();
+      if (newPin) {
+        if (!/^\d{4,8}$/.test(newPin)) {
+          showToast('PIN must be 4–8 digits');
+          return;
+        }
+        appState.settings.landlordPinHash = await hashPin(newPin);
+        delete appState.settings.landlordPin;
+      }
+      saveState();
+      closeModal('settingsModal');
+      updateFooterInfo();
+      showToast('Owner contact & PIN updated!');
+    }
+
+    function resetToDefaultData() {
+      appState.locations = structuredClone(DEFAULT_LOCATIONS);
+      appState.units = structuredClone(DEFAULT_UNITS);
+      saveState();
+      closeModal('settingsModal');
+      renderLandlordView();
+      showToast('Restored default locations & 18 rental units');
+    }
+
+    // =========================================================
+    // 360° INTERACTIVE VIRTUAL TOUR & STREET VIEW LOGIC
+    // =========================================================
+    let current360Unit = null;
+    let panPosPercent = 50;
+    let isPanDragging = false;
+    let panStartX = 0;
+
+    function openTour360Modal(unitId) {
+      const unit = appState.units.find(u => u.id === unitId);
+      if (!unit) return;
+      current360Unit = unit;
+
+      document.getElementById('tour360UnitTag').textContent = `${unit.type} • ${unit.unitLabel} • ${unit.bathroom}`;
+      document.getElementById('tour360Title').textContent = unit.addressDetail;
+
+      const viewport = document.getElementById('panoramaViewport');
+      viewport.style.backgroundImage = `url("${getPanorama360Svg(unit)}")`;
+      panPosPercent = 50;
+      updatePanoramaPosition();
+
+      const mapIframe = document.getElementById('streetMapIframe');
+      if (unit.tour360Url && unit.tour360Url.trim()) {
+        mapIframe.src = unit.tour360Url.trim();
+      } else {
+        const query = encodeURIComponent(unit.addressDetail + ', Tamil Nadu, India');
+        mapIframe.src = `https://maps.google.com/maps?q=${query}&t=k&z=18&output=embed`;
+      }
+
+      switch360Mode('panorama');
+      openModal('tour360Modal');
+    }
+
+    function switch360Mode(mode) {
+      const panoStage = document.getElementById('panoramaStage');
+      const mapStage = document.getElementById('streetMapStage');
+      const btnPano = document.getElementById('btnModePanorama');
+      const btnMap = document.getElementById('btnModeStreetMap');
+
+      if (mode === 'map') {
+        panoStage.classList.add('hidden');
+        mapStage.classList.remove('hidden');
+        btnMap.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition';
+        btnPano.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition';
+      } else {
+        mapStage.classList.add('hidden');
+        panoStage.classList.remove('hidden');
+        btnPano.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition';
+        btnMap.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition';
+      }
+    }
+
+    function updatePanoramaPosition() {
+      const viewport = document.getElementById('panoramaViewport');
+      if (!viewport) return;
+      viewport.style.backgroundPosition = `${panPosPercent}% 50%`;
+      const deg = Math.round(((panPosPercent % 100 + 100) % 100) * 3.6);
+      const label = document.getElementById('panoramaAngleLabel');
+      if (label) label.textContent = `${deg}°`;
+    }
+
+    function jumpPanoramaAngle(targetPercent) {
+      panPosPercent = targetPercent;
+      updatePanoramaPosition();
+    }
+
+    (function initPanoramaDrag() {
+      const vp = document.getElementById('panoramaViewport');
+      if (!vp) return;
+
+      vp.addEventListener('mousedown', e => {
+        isPanDragging = true;
+        panStartX = e.clientX;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!isPanDragging) return;
+        const dx = e.clientX - panStartX;
+        panStartX = e.clientX;
+        panPosPercent -= dx * 0.25;
+        updatePanoramaPosition();
+      });
+      window.addEventListener('mouseup', () => {
+        isPanDragging = false;
+      });
+
+      vp.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          isPanDragging = true;
+          panStartX = e.touches[0].clientX;
+        }
+      }, { passive: true });
+      vp.addEventListener('touchmove', e => {
+        if (!isPanDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - panStartX;
+        panStartX = e.touches[0].clientX;
+        panPosPercent -= dx * 0.35;
+        updatePanoramaPosition();
+      }, { passive: true });
+      vp.addEventListener('touchend', () => {
+        isPanDragging = false;
+      });
+    })();
+
+    // Generates a crisp architectural room/commercial preview SVG when no custom photo URL is set
+    function getDefaultHousePreviewSvg(unit) {
+      const palette = {
+        '2BHK': ['#065f46', '#10b981', '2 Bedrooms • Hall • Kitchen'],
+        '1BHK': ['#0f766e', '#14b8a6', '1 Bedroom • Hall • Kitchen'],
+        '1BK': ['#1e3a8a', '#3b82f6', '1 Room • Kitchen Portion'],
+        '1B': ['#3730a3', '#6366f1', 'Single Private Room']
+      };
+      const catPalette = {
+        SHOP: ['#581c87', '#9333ea', 'Commercial Retail Space'],
+        OFFICE: ['#1e3a8a', '#2563eb', 'Commercial Office Space'],
+        WAREHOUSE: ['#7c2d12', '#ea580c', 'Godown / Storage Space'],
+        PG: ['#115e59', '#0d9488', 'PG / Hostel Accommodation']
+      };
+      const [c1, c2, sub] = (unit.category && unit.category !== 'HOUSE' && catPalette[unit.category])
+        ? catPalette[unit.category]
+        : (palette[unit.type] || ['#065f46', '#10b981', unit.type]);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="320" fill="url(#g)"/>
+        <g stroke="#ffffff" stroke-opacity="0.18" stroke-width="2" fill="none">
+          <rect x="44" y="36" width="552" height="248" rx="16"/>
+          <line x1="250" y1="36" x2="250" y2="284"/>
+          <line x1="250" y1="165" x2="596" y2="165"/>
+          <circle cx="520" cy="96" r="28"/>
+        </g>
+        <text x="68" y="96" fill="#ffffff" font-family="Inter, sans-serif" font-size="30" font-weight="800">${unit.type}</text>
+        <text x="68" y="130" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="16" font-weight="600">${sub}</text>
+        <text x="68" y="160" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="14">${unit.bathroom}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function getPanorama360Svg(unit) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="420" viewBox="0 0 1600 420">
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e293b"/>
+            <stop offset="65%" stop-color="#334155"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="420" fill="url(#wall)"/>
+        <path d="M0 320 L1600 320 L1600 420 L0 420 Z" fill="#0f172a"/>
+        <g stroke="#475569" stroke-width="2" fill="none">
+          <line x1="0" y1="70" x2="1600" y2="70"/>
+          <line x1="0" y1="320" x2="1600" y2="320"/>
+          <line x1="400" y1="70" x2="400" y2="320"/>
+          <line x1="800" y1="70" x2="800" y2="320"/>
+          <line x1="1200" y1="70" x2="1200" y2="320"/>
+        </g>
+        <g transform="translate(80,105)">
+          <rect width="240" height="175" rx="12" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+          <text x="20" y="42" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="14" font-weight="800">ZONE 1 • ENTRANCE / HALL</text>
+          <text x="20" y="75" fill="#ffffff" font-family="Inter, sans-serif" font-size="22" font-weight="800">${unit.type}</text>
+          <text x="20" y="105" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13">${unit.unitLabel}</text>
+        </g>
+        <g transform="translate(480,105)">
+          <rect width="240" height="175" rx="12" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+          <text x="20" y="42" fill="#93c5fd" font-family="Inter, sans-serif" font-size="14" font-weight="800">ZONE 2 • MAIN ROOM</text>
+          <text x="20" y="78" fill="#ffffff" font-family="Inter, sans-serif" font-size="18" font-weight="700">Well-Ventilated Space</text>
+          <text x="20" y="106" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13">Rent: ₹${unit.rent}/month</text>
+        </g>
+        <g transform="translate(880,105)">
+          <rect width="240" height="175" rx="12" fill="#3f3f46" stroke="#a1a1aa" stroke-width="2"/>
+          <text x="20" y="42" fill="#fde047" font-family="Inter, sans-serif" font-size="14" font-weight="800">ZONE 3 • UTILITY / KITCHEN</text>
+          <text x="20" y="78" fill="#ffffff" font-family="Inter, sans-serif" font-size="18" font-weight="700">${unit.type.includes('K') ? 'Dedicated Kitchen Area' : 'Compact Room Setup'}</text>
+          <text x="20" y="106" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13">24/7 Water Facility</text>
+        </g>
+        <g transform="translate(1280,105)">
+          <rect width="240" height="175" rx="12" fill="#164e63" stroke="#22d3ee" stroke-width="2"/>
+          <text x="20" y="42" fill="#67e8f9" font-family="Inter, sans-serif" font-size="14" font-weight="800">ZONE 4 • BATHROOM</text>
+          <text x="20" y="78" fill="#ffffff" font-family="Inter, sans-serif" font-size="18" font-weight="700">${unit.bathroom}</text>
+          <text x="20" y="106" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13">Advance: ₹${unit.deposit}</text>
+        </g>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+
+    // Tenant Rental Agreement (Terms & Conditions)
+    function openAgreementModal(unitId) {
+      const unit = appState.units.find(u => u.id === unitId);
+      if (!unit) return;
+      const a = unit.agreement || {};
+      const set = (id, v) => { document.getElementById(id).value = (v === undefined || v === null) ? '' : v; };
+      document.getElementById('agUnitTitle').textContent = unit.unitLabel || '';
+      set('agUnitId', unitId);
+      set('agStart', a.start);
+      set('agRentStart', a.rentStart);
+      set('agAddress', a.address !== undefined ? a.address : [unit.unitLabel, unit.addressDetail].filter(Boolean).join(', '));
+      set('agAdvance', a.advance !== undefined ? a.advance : unit.deposit);
+      set('agRent', a.rent !== undefined ? a.rent : unit.rent);
+      set('agEbRate', a.ebRate);
+      set('agMeter', a.meter);
+      set('agMotor', a.motor);
+      set('agVacate', a.vacate);
+      set('agBulbs', a.bulbs);
+      set('agBulbPlaces', a.bulbPlaces);
+      set('agNuts', a.nuts);
+      set('agTenants', (a.tenants || []).join('\n'));
+      openModal('agreementModal');
+    }
+
+    function buildAgreementHtml(a) {
+      const e = escapeHtml;
+      const v = (x, w) => (x === '' || x === undefined || x === null) ? '_'.repeat(w || 12) : '<u>' + e(String(x)) + '</u>';
+      const money = (x, w) => (x === '' || x === undefined || x === null) ? '₹' + '_'.repeat(w || 8) : '<u>₹' + Number(x).toLocaleString('en-IN') + '</u>';
+      const d = (x) => { if (!x) return '_'.repeat(12); const [y, m, dd] = x.split('-'); return '<u>' + dd + '/' + m + '/' + y + '</u>'; };
+      const tenants = a.tenants || [];
+      const rows = [0, 1, 2, 3, 4].map(i => '<p>' + (i + 1) + '. Name: ' + (tenants[i] ? '<u>' + e(tenants[i]) + '</u>' : '_'.repeat(27)) + '</p>').join('');
+      const extra = tenants.slice(5).map((t, i) => '<p>' + (i + 6) + '. Name: <u>' + e(t) + '</u></p>').join('');
+      const owner = e(appState.settings.ownerName || '');
+      const phone = e(appState.settings.ownerPhone || '');
+      return `<div class="ag-doc">
+<p>Dear Tenants,</p>
+<p>Please read the following below points carefully, as they outline the responsibilities about rental terms and conditions related to your tenancy. “The Tenant must provide valid, self-attested copies of their Aadhaar Card as proof of identity and address”.</p>
+<h2>Rental Terms and Conditions</h2>
+<h4>1. Tenancy Start Date</h4><p>The rental agreement starts and the monthly rent cycle will begin from ${d(a.start)} for the property located at ${v(a.address, 40)}.</p>
+<h4>2. Advance Amount</h4><p>An amount of ${money(a.advance)} has been collected as a refundable advance/security deposit. This will be returned at the time of vacating, subject to deductions (if any) for damages or pending dues.</p>
+<h4>3. Monthly Rent</h4><p>A total rent of ${money(a.rent)} per month is to be paid by the tenants collectively, on or before the 5th of each month, starting from ${d(a.rentStart)}.</p>
+<h4>4. Electricity Charges</h4><p>Electricity usage will be charged at ${money(a.ebRate, 4)} per unit, based on the meter reading.</p><p>• Starting meter reading at the time of occupancy: ${v(a.meter, 8)} units.</p>
+<h4>5. Motor Charges</h4><p>An additional ${money(a.motor, 6)} per month will be charged for motor.</p>
+<h4>6. Vacating Charges</h4><p>At the time of vacating, a fixed amount of ${money(a.vacate)} will be charged towards cleaning, painting, and other minor service-related expenses.</p>
+<h4>7. Light Fixtures</h4><p>${v(a.bulbs, 5)} bulbs (in the ${a.bulbPlaces ? '<u>' + e(a.bulbPlaces) + '</u>' : 'Bathroom/ Room/ Hall/ Kitchen'}) have been provided by me (the Landlord). These must remain in place and in working condition at the time of vacating.</p>
+<h4>8. Wall Fittings (Hooks/Nuts)</h4><p>Currently, ${v(a.nuts, 5)} wall nuts are fixed in the property. “Wall nuts installed not allowed.” Any additional wall nut installed by the tenants will incur a charge of ₹500 per nut at the time of vacating.</p>
+<h4>9. Responsibility for Cleaning and Damages</h4><p>Any damage caused to the property by tenant then must be (repaired / replaced / pay) by the tenants at their own cost, and maintaining the property in a cleaning condition.</p>
+<h4>10. Environmental Responsibility</h4><p>The Tenant must ensure their use of the property does not negatively affect or impact the social or physical or surrounding community's peace, well-being, or environment. Should any such adverse impact occur, the Tenant shall be required to vacate the premises immediately.</p>
+<h4>11. Prohibited Activities</h4><p>Smoking and the consumption of alcohol are strictly prohibited on the property. Any violation shall result in the immediate termination of the tenancy.</p>
+<p style="margin-top:8px">By continuing to stay in the property under these terms, it will be considered that all ${v(tenants.length || '', 8)} tenants have read, understood, and accepted the conditions mentioned above. Kindly ensure proper care of the property and timely payment of dues.</p>
+<p>[Term and Renewal “This agreement shall be renewed every eleven (11) months.”]</p>
+<p>For any questions or clarifications, feel free to contact me.</p>
+<p style="margin-top:8px">Warm regards,<br><strong>${owner}</strong><br>(Landlord)<br>Ph No. ${phone}</p>
+<h4>Total Number of Tenants.:</h4>${rows}${extra}
+<p style="margin-top:28px">Verified by Tenant,<br><br>(Signature) ______________________</p>
+</div>`;
+    }
+
+    function submitAgreement(e) {
+      e.preventDefault();
+      const unit = appState.units.find(u => u.id === document.getElementById('agUnitId').value);
+      if (!unit) return;
+      const g = (id) => document.getElementById(id).value.trim();
+      unit.agreement = {
+        start: g('agStart'), rentStart: g('agRentStart'), address: g('agAddress'),
+        advance: g('agAdvance'), rent: g('agRent'), ebRate: g('agEbRate'), meter: g('agMeter'),
+        motor: g('agMotor'), vacate: g('agVacate'), bulbs: g('agBulbs'), bulbPlaces: g('agBulbPlaces'),
+        nuts: g('agNuts'),
+        tenants: g('agTenants').split('\n').map(t => t.trim()).filter(Boolean)
+      };
+      saveState();
+      document.getElementById('agreementPrintRoot').innerHTML = buildAgreementHtml(unit.agreement);
+      document.body.classList.add('print-agreement');
+      window.print();
+    }
+    window.addEventListener('afterprint', () => document.body.classList.remove('print-agreement', 'print-poster'));
+
+    // Modal & Utility Helpers
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Close modals with Escape, or by tapping the dark backdrop (poster & tour only)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      document.querySelectorAll('[id$="Modal"]').forEach(m => {
+        if (!m.classList.contains('hidden')) closeModal(m.id);
+      });
+    });
+    ['posterModal', 'tour360Modal'].forEach(id => {
+      const m = document.getElementById(id);
+      if (m) m.addEventListener('click', (e) => { if (e.target === m) closeModal(id); });
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Initialize App on Load
+    (function init() {
+      loadState();
+      try {
+        const savedLang = localStorage.getItem('smart_tolet_lang');
+        if (savedLang && TRANSLATIONS[savedLang]) {
+          appState.lang = savedLang;
+        }
+      } catch (e) {}
+      detectInitialVisitorArea();
+      applyStaticTranslations();
+      renderTenantView();
+    })();
+  </script>
+</body>
+</html>
